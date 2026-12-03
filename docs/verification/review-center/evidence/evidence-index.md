@@ -9,10 +9,11 @@ the helper `AttestationFixture`, and reviews that carry a review-set id, which o
 `EvidenceTestSupport`. The contract tests start the real application in process with a fixed clock, create a fixed
 project with fixed reviews and files, and read the index over HTTP with HTTP Basic credentials, as ReviewMark does. They
 check the document against the golden file `TestData/evidence-index.golden.json`, against a reader and a classifier that
-mirror the rules of ReviewMark 1.4.0, and against an independent implementation of its fingerprint algorithm that is
-also checked against vectors that were verified with ReviewMark itself. These contract tests are linked to the Evidence
-subsystem requirements `ReviewCenter-Evidence-Index`, `-Index-Schema`, `-Index-Fingerprint`, and `-Index-Semantics`,
-because they run through the real application.
+mirror the rules of the ReviewMark release named in the remarks of `ReviewMarkContractTests`, and against an
+independent implementation of its fingerprint algorithm that is also checked against vectors that were verified with
+ReviewMark itself. These contract tests are linked to the Evidence subsystem requirements
+`ReviewCenter-Evidence-Index`, `-Index-Schema`, `-Index-Fingerprint`, and `-Index-Semantics`, because they run through
+the real application.
 
 #### Test Environment
 

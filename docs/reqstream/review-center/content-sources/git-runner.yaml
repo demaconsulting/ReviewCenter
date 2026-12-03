@@ -290,9 +290,11 @@ sections:
 
       - id: ReviewCenter-GitRunner-Errors-OldGit
         title: >-
-          The GitRunner class shall report an installed git that is older than version 2.31 as git unavailable.
+          The GitRunner class shall report an installed git that is older than the supported minimum version
+          (GitRunner.MinimumVersion) as git unavailable.
         justification: |
-          The route for the token needs configuration variables that git has only since version 2.31.
+          The route for the token needs configuration variables that older git releases lack; GitRunner.MinimumVersion
+          is the first release that has them.
         tests:
           - GitRunner_RunAsync_OldGit_ThrowsGitUnavailable
           - GitRunner_CheckVersionAsync_OldGit_ThrowsGitUnavailable

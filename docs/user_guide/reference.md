@@ -102,13 +102,13 @@ Example validation report:
 
 | Information    | Value                                              |
 | :------------- | :------------------------------------------------- |
-| Tool Version   | 1.0.0                                              |
+| Tool Version   | 0.0.0                                              |
 | Machine Name   | BUILD-SERVER                                       |
-| OS Version     | Ubuntu 22.04.3 LTS                                 |
-| DotNet Runtime | .NET 10.0.0                                        |
+| OS Version     | Ubuntu 0.0.0 LTS                                   |
+| DotNet Runtime | .NET 0.0.0                                         |
 | Time Stamp     | 2024-01-15 10:30:00 UTC                            |
 
-✓ ReviewCenter_GitAvailable - Passed (432 ms): git version 2.51.0.windows.2 (minimum 2.31)
+✓ ReviewCenter_GitAvailable - Passed (432 ms): git version 0.0.0 (minimum 0.0.0)
 ✓ ReviewCenter_GitRoundTrip - Passed (4363 ms): 2 commits, 2 changes, file read back unchanged
 ✓ ReviewCenter_ReviewWorkflow - Passed (8128 ms): embedded SQLite; author answer refused; reviewer without a slot
     refused; review answered and signed by a separate reviewer in the one slot; author signature refused;
