@@ -369,8 +369,8 @@ sections:
 
       - id: ReviewCenter-ContentSources-Errors-OldGit
         title: >-
-          The ContentSources subsystem shall report an installed git that is older than version 2.31 as git unavailable
-          (rule GitUnavailable).
+          The ContentSources subsystem shall report an installed git that is older than the supported minimum version
+          (GitRunner.MinimumVersion) as git unavailable (rule GitUnavailable).
         justification: |
           An old git lacks options that the reads depend on.
         children:

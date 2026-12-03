@@ -986,8 +986,8 @@ Reviews from a Repository in the Reviewing chapter). There is no global reposito
 ### Prerequisite
 
 ReviewCenter reads repositories with the installed `git` program, which must be on the `PATH` of the account that runs
-the server (git 2.31 or later). If git is missing or too old, an operation that needs it fails with a message that says
-so; the rest of the server works.
+the server. Install the latest git. If git is missing or too old, an operation that needs it fails with a message that
+says so; the rest of the server works.
 
 ### The Repositories Page (Project Administrators)
 

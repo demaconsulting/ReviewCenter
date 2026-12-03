@@ -24,8 +24,8 @@ process (see Keep It Running).
 
 - **Platform.** The released builds are win-x64 and linux-x64. No .NET runtime needs to be installed, because the
   executable carries its own.
-- **git.** Reading a repository needs the `git` program on the `PATH` of the account that runs the server, version
-  2.31 or later. An operation that needs git fails with a message that says so if git is missing or too old. Check
+- **git.** Reading a repository needs the `git` program on the `PATH` of the account that runs the server; install the
+  latest git. An operation that needs git fails with a message that says so if git is missing or too old. Check
   it with `reviewcenter --validate` (see Check an Installation below).
 - **Disk space.** The executable is about 110 MB. The database grows with the content that is stored: the files of
   reviews, the comments, and the audit trail. The git cache (see Where the Data Lives) holds one bare mirror per
@@ -955,8 +955,9 @@ Other things to check:
   the proxy for every client; see Secure Cookie Behind a Reverse Proxy.
 - **The pages load but are not interactive, or are disconnected after a short time, behind a proxy.** The proxy must
   allow WebSocket connections and must not close idle connections quickly (not verified by the project).
-- **A repository cannot be read.** Check that `git` is on the `PATH` of the service account and is version 2.31 or
-  later; see Repositories and Credentials in the Administration chapter.
+- **A repository cannot be read.** Check that `git` is on the `PATH` of the service account and is not too old;
+  `reviewcenter --validate` reports a git that is missing or too old. See Repositories and Credentials in the
+  Administration chapter.
 - **Stored repository tokens or two-factor secrets cannot be used after a restore.** The key ring of the old
   installation was not restored, or not restored completely. The server logs an error at every start with the counts
   and the repository and user ids, and `reviewcenter --validate --check-config` reports the same in the
