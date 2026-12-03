@@ -12,4 +12,7 @@ package ReviewCenter_KeyRingProtection {
             requirementFiles = ("docs/reqstream/review-center/hosting/key-ring-protection.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency KeyRingProtection to OtsDependencies::AspNetCore;
 }

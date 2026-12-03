@@ -20,6 +20,8 @@ sections:
           The FileNotificationSender class shall write one file for each message into the folder of the settings.
         justification: |
           A file that a mail client can open shows what a mail server would have received.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - FileNotificationSender_Send_WritesParseableEmlFile
 
@@ -45,6 +47,8 @@ sections:
           the mail.
         justification: |
           The subject is what a person reads first.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSubject
         tests:
           - FileNotificationSender_Send_WritesParseableEmlFile
 
@@ -54,6 +58,8 @@ sections:
           recipient of the mail.
         justification: |
           The file must show to whom the mail would have gone.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeRecipient
         tests:
           - FileNotificationSender_Send_WritesParseableEmlFile
 
@@ -63,6 +69,8 @@ sections:
           sender of the mail.
         justification: |
           The file must show from whom the mail would have come.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSender
         tests:
           - FileNotificationSender_Send_WritesParseableEmlFile
 
@@ -72,6 +80,8 @@ sections:
           part of the mail.
         justification: |
           The file must show the content that a plain text mail client shows.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeText
         tests:
           - FileNotificationSender_Send_WritesParseableEmlFile
 
@@ -81,6 +91,8 @@ sections:
           of the mail.
         justification: |
           The file must show the content that a formatted mail client shows.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeHtml
         tests:
           - FileNotificationSender_Send_WritesParseableEmlFile
 

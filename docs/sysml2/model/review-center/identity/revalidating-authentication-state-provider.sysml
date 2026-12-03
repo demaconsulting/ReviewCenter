@@ -12,4 +12,7 @@ package ReviewCenter_RevalidatingAuthenticationStateProvider {
             requirementFiles = ("docs/reqstream/review-center/identity/revalidating-authentication-state-provider.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency RevalidatingAuthenticationStateProvider to OtsDependencies::AspNetCore;
 }

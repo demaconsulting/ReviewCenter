@@ -12,4 +12,7 @@ package ReviewCenter_NotificationWorker {
             requirementFiles = ("docs/reqstream/review-center/messaging/notification-worker.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency NotificationWorker to OtsDependencies::AspNetCore;
 }

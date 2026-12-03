@@ -12,4 +12,7 @@ package ReviewCenter_DatabaseSetup {
             requirementFiles = ("docs/reqstream/review-center/storage/database-setup.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency DatabaseSetup to OtsDependencies::EntityFrameworkCore;
 }

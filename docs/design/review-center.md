@@ -863,10 +863,12 @@ is running.
 
 ## Dependencies
 
-- **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for
-  accumulating self-validation results.
-- **DemaConsulting.TestResults.IO**: provides `TrxSerializer` and `JUnitSerializer` for writing
-  results files.
+This section lists the runtime OTS items of the system; the OTS tools that build, test, and document it are shown in
+the toolchain of the OTS chapter.
+
+- **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for accumulating
+  self-validation results, and `TrxSerializer` and `JUnitSerializer` (`DemaConsulting.TestResults.IO`) for writing
+  results files; see the TestResults integration design in the OTS chapter.
 - **Microsoft.EntityFrameworkCore.Sqlite**: the object-relational mapper and SQLite provider used by the
   `Storage` subsystem; see the Entity Framework Core integration design in the OTS chapter.
 - **ASP.NET Core shared framework**: provides the Kestrel web server, endpoint routing,
@@ -888,8 +890,10 @@ is running.
 - **MailKit** (with MimeKit): sends e-mail through an SMTP server and builds the MIME messages; it is used only by
   `SmtpNotificationSender` (and `FileNotificationSender`, which reuses the message building) in the `Messaging`
   subsystem, so `Core` stays free of libraries; see the MailKit integration design in the OTS chapter.
-- **OpenIddict** (test only): provides a fake identity provider for the tests of the sign-in with a provider; it is
-  not part of the shipped product.
+- **YamlDotNet**: reads the review-sets of the ReviewMark configuration file of a repository; it is used only by
+  `ReviewSetParser` in the `ContentSources` subsystem; see the YamlDotNet integration design in the OTS chapter.
+- **git** (runtime prerequisite, not shipped): the program that `GitRunner` in the `ContentSources` subsystem runs
+  as a child process to read repositories; see the git integration design in the OTS chapter.
 
 ## Risk Control Measures
 

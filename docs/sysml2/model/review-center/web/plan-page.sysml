@@ -12,4 +12,7 @@ package ReviewCenter_PlanPage {
             requirementFiles = ("docs/reqstream/review-center/web/plan-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency PlanPage to OtsDependencies::AspNetCore;
 }

@@ -14,6 +14,8 @@ sections:
           Users and auditors must be able to tell exactly which build they are using, for example when reporting a
           problem or recording the version used for a review. The footer shows a shortened version; this page gives the
           full one.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - AboutPage_Render_Anonymous_ShowsVersionCopyrightAndProjectLink
 

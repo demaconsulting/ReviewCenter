@@ -14,6 +14,8 @@ sections:
         justification: |
           Organizations hold their signing keys as RSA or as ECDSA keys. A signature that a PDF reader or any CMS
           library verifies is what makes the attestation checkable without ReviewCenter.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature
         tests:
           - AttestationSigner_Sign_RsaKey_ProducesVerifiableDetachedSignature
 
@@ -23,6 +25,8 @@ sections:
           against the byte ranges of the document.
         justification: |
           An organization that holds an ECDSA key must be able to sign with it as well.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-Ecdsa
         tests:
           - AttestationSigner_Sign_EcdsaKey_ProducesVerifiableDetachedSignature
 
@@ -48,6 +52,8 @@ sections:
           The AttestationSigner class shall embed the certificate of the signing key in the signature.
         justification: |
           A reader needs the certificate of the signer to verify the signature and to show who signed.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-Chain
         tests:
           - AttestationSigner_Sign_RsaKey_ProducesVerifiableDetachedSignature
           - AttestationSigner_Sign_EcdsaKey_ProducesVerifiableDetachedSignature
@@ -58,6 +64,8 @@ sections:
         justification: |
           A key in a hardware module, on a smart card, or marked as not exportable in the certificate store is the
           safe way to keep an organization key. The signer must work with it as it is.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-NonExportableKey
         tests:
           - AttestationSigner_Sign_NonExportableKey_ProducesVerifiableSignature
 
@@ -173,6 +181,8 @@ sections:
           content is changed.
         justification: |
           The signature is worth something only if a change shows.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-Tamper
         tests:
           - AttestationSigner_Sign_TamperedContent_SignatureNoLongerVerifies
 
@@ -191,6 +201,8 @@ sections:
           The AttestationSigner class shall embed the intermediate certificates of the key in the signature.
         justification: |
           A reader can follow the chain to the organization root only when the certificates are in the signature.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-Chain-Intermediates
         tests:
           - AttestationSigner_Sign_OrganizationKeyWithChain_EmbedsTheChainCertificates
 

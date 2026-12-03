@@ -12,4 +12,7 @@ package ReviewCenter_TotpSecretProtector {
             requirementFiles = ("docs/reqstream/review-center/identity/totp-secret-protector.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency TotpSecretProtector to OtsDependencies::AspNetCore;
 }

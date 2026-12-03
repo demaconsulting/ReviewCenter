@@ -16,6 +16,8 @@ sections:
           the database file.
         justification: |
           A token that is not kept cannot be found again when a request presents its value.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - PersonalAccessTokenStore_AddAsync_Token_RoundTripsAndAudits
 

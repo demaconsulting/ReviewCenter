@@ -12,6 +12,8 @@ sections:
           The ReviewPage unit shall show the identifier of the review in the Details section.
         justification: |
           The identifier names the review, so the reader can tell which review the page is about.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - ReviewPage_Render_ExistingReview_ShowsIdTitleAndFingerprint
           - ReviewPage_Render_ExistingReview_FilesFirstAndDetailsCollapsedHoldMetadata
@@ -1143,6 +1145,8 @@ sections:
           show the new thread under its anchor.
         justification: |
           Comments are only useful when they are easy to start.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - ReviewPage_StartThread_WholeFile_CreatesThreadAndClearsText
           - ReviewPage_StartThread_LineRangeAndSingleLine_AnchorLines

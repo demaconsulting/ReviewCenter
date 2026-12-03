@@ -12,4 +12,7 @@ package ReviewCenter_SecretScan {
             requirementFiles = ("docs/reqstream/review-center/hosting/secret-scan.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency SecretScan to OtsDependencies::EntityFrameworkCore;
 }

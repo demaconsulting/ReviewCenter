@@ -11,6 +11,8 @@ sections:
           The LoginPage unit shall render the sign-in page at /login for a visitor who is not signed in.
         justification: |
           Users need a page to sign in from, and it must be reachable without being signed in.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - LoginPage_Render_AnonymousThroughRouter_ShowsFormAndNoSignInPrompt
 

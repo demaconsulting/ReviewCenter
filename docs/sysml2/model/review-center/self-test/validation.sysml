@@ -12,4 +12,7 @@ package ReviewCenter_Validation {
             requirementFiles = ("docs/reqstream/review-center/self-test/validation.yaml");
         }
     }
+
+    // Runtime OTS its sources use: DemaConsulting.TestResults
+    dependency Validation to OtsDependencies::TestResults;
 }

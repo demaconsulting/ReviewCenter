@@ -12,4 +12,7 @@ package ReviewCenter_ProjectsPage {
             requirementFiles = ("docs/reqstream/review-center/web/projects-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency ProjectsPage to OtsDependencies::AspNetCore;
 }

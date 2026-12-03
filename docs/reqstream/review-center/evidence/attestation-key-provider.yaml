@@ -93,6 +93,8 @@ sections:
         justification: |
           The attestation carries the chain so that a PDF reader can build the path to the root of the organization.
           The signer is carried separately, and a self-signed root is already known to the reader.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-Chain-Intermediates
         tests:
           - FileKeyProvider_GetSigningKey_PfxWithIntermediateAndRoot_ChainHoldsTheIntermediateOnly
           - FileKeyProvider_GetSigningKey_PemWithSeparateKeyAndChain_LoadsSignerAndChain
@@ -455,6 +457,9 @@ sections:
         justification: |
           A key file that anyone who can read the folder can use would let that person sign attestations. Tying the
           file to the key ring protects it at rest.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection
+          - ReviewCenter-OTS-AspNetCore-DataProtection-Purpose
         tests:
           - SelfSignedKeyProvider_GetSigningKey_FirstUse_FileIsNotAReadablePfx
 
@@ -463,6 +468,8 @@ sections:
           The SelfSignedKeyProvider class shall reload the protected key with the same key ring after a restart.
         justification: |
           The key ring is already part of every backup and restore, so the key must survive a restart that keeps it.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-KeyRing
         tests:
           - SelfSignedKeyProvider_GetSigningKey_RestartWithPersistedRing_ReloadsTheSameKey
 
@@ -473,6 +480,8 @@ sections:
         justification: |
           A key ring that was lost must not silently replace the key, and the operator must know the two ways out.
           Keeping the file leaves the choice with the operator.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-OtherKeyRing
         tests:
           - SelfSignedKeyProvider_GetSigningKey_OtherKeyRing_ThrowsNamingTheFileAndKeepsIt
 
@@ -656,6 +665,8 @@ sections:
         justification: |
           A key that is kept in a store or a hardware module is protected there, and an export would copy it into the
           memory of the server.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-NonExportableKey
         tests:
           - CertificateStoreKeyProvider_GetSigningKey_CertificateInStore_FindsItAndSigns
 

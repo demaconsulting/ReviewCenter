@@ -11,6 +11,8 @@ sections:
           The HistoryPage component shall show the audit entries of one review.
         justification: |
           Participants need to see who did what to a review and when.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - HistoryPage_Render_ReviewWithEntries_ShowsOnlyItsEntriesNewestFirst
 

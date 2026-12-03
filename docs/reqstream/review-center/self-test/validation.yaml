@@ -53,6 +53,8 @@ sections:
         justification: |
           A reader of the results file, which a pipeline archives, must see how long each check took without the
           console report.
+        children:
+          - ReviewCenter-OTS-TestResults-Duration
         tests:
           - Validation_Run_SlowCheck_RecordsDurationInResults
 
@@ -198,6 +200,8 @@ sections:
           The Validation class shall record a skipped check as not executed in the results file.
         justification: |
           A results file that recorded a skipped check as passed would claim a result that was never obtained.
+        children:
+          - ReviewCenter-OTS-TestResults-NotExecuted
         tests:
           - Validation_Run_SkippedCheck_ReportsSkippedAndDoesNotFail
 
@@ -252,6 +256,8 @@ sections:
         justification: |
           TRX format is compatible with MSTest and ReqStream requirements traceability tools,
           enabling integration with CI/CD systems that process MSTest output.
+        children:
+          - ReviewCenter-OTS-TestResults-Trx
         tests:
           - Validation_Run_WithTrxResultsFile_WritesTrxFile
 
@@ -262,6 +268,8 @@ sections:
         justification: |
           JUnit XML format is compatible with many CI tools (Jenkins, GitHub Actions, GitLab CI),
           enabling broad integration with CI/CD pipelines that process JUnit output.
+        children:
+          - ReviewCenter-OTS-TestResults-JUnit
         tests:
           - Validation_Run_WithXmlResultsFile_WritesXmlFile
 

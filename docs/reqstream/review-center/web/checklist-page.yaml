@@ -15,6 +15,8 @@ sections:
         justification: |
           A reviewer must see at once what is left to do, so the page opens with the number of checks that are still
           unanswered.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - ChecklistPage_Render_NewReview_ShowsProgressAndOpensFirstSection
 
@@ -278,6 +280,8 @@ sections:
           The ChecklistPage unit shall hand the own ballot in when the Submit ballot button is pressed.
         justification: |
           Pressing the button is the reviewer's decision that the answers count, so it hands the ballot in.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - ChecklistPage_SubmitButton_ShownWhenDraftComplete
 

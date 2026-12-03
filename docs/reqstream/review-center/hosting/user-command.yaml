@@ -24,6 +24,9 @@ sections:
           database and return exit code 0.
         justification: |
           Creating the first user is the way into a new installation, before anyone can sign in.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - UserCommand_Run_ValidUser_CreatesUserAndReportsItWithoutPassword
 

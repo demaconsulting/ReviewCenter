@@ -50,6 +50,8 @@ sections:
           completed with a right authenticator code.
         justification: |
           The second step is what proves that the person has the device, and only it opens the session.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication
         tests:
           - TotpSignIn_CodeStep_RightCode_SignsInAndRedirects
 
@@ -197,6 +199,8 @@ sections:
           The TotpSignIn unit shall require the antiforgery token for the code and issue no session without it.
         justification: |
           A form that another site posts for the person must not complete the sign-in.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-Antiforgery
         tests:
           - TotpSignIn_CodeStep_WithoutAntiforgeryToken_IsRefused
 

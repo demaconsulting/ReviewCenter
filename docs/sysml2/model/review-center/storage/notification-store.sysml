@@ -12,4 +12,7 @@ package ReviewCenter_NotificationStore {
             requirementFiles = ("docs/reqstream/review-center/storage/notification-store.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency NotificationStore to OtsDependencies::EntityFrameworkCore;
 }

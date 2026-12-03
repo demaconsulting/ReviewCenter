@@ -12,6 +12,8 @@ sections:
           The PlanPage unit shall show a form with the enabled repositories of the project by name.
         justification: |
           Planning needs three answers: where, which revision, and compared with what.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - PlanPage_Render_SeveralRepositories_OffersEnabledOnesWithoutSecrets
           - PlanPage_Render_OneRepository_ShowsFormWithDefaults
@@ -100,6 +102,8 @@ sections:
           The PlanPage unit shall say "Choose a repository." when a plan is requested without a repository.
         justification: |
           The user must learn what is missing.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - PlanPage_ShowPlan_IncompleteForm_SaysWhatIsMissing
 

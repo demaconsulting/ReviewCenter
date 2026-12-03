@@ -16,6 +16,8 @@ sections:
           reviews key, in file order, each with its identifier, title, and ordered paths.
         justification: |
           The planner offers one review for each set, in the order of the file.
+        children:
+          - ReviewCenter-OTS-YamlDotNet-Parse
         tests:
           - ReviewMarkConfigParser_Parse_FullConfiguration_ReadsEverySet
           - ReviewMarkConfigParser_Parse_UnknownKeys_AreIgnored
@@ -26,6 +28,8 @@ sections:
           id, title, and paths, at every level.
         justification: |
           The configuration file belongs to ReviewMark and has many keys that ReviewCenter does not need.
+        children:
+          - ReviewCenter-OTS-YamlDotNet-Parse-UnknownKeys
         tests:
           - ReviewMarkConfigParser_Parse_UnknownKeys_AreIgnored
           - ReviewMarkConfigParser_Parse_FullConfiguration_ReadsEverySet
@@ -36,6 +40,8 @@ sections:
         justification: |
           Reading the file as YAML defines it lets the same file serve both tools, and the block style is the one that
           the files of ReviewMark normally use.
+        children:
+          - ReviewCenter-OTS-YamlDotNet-Parse
         tests:
           - ReviewMarkConfigParser_Parse_BlockStyle_IsRead
           - ReviewMarkConfigParser_Parse_YamlStyles_AreUnderstood
@@ -112,6 +118,8 @@ sections:
           The ReviewSetParser class shall refuse a file that uses a YAML alias.
         justification: |
           An alias can expand a small file into an enormous document.
+        children:
+          - ReviewCenter-OTS-YamlDotNet-Parse-Alias
         tests:
           - ReviewMarkConfigParser_Parse_Alias_ThrowsConfigInvalid
 
@@ -259,6 +267,8 @@ sections:
           a message that names the line of the problem.
         justification: |
           A position tells the user where to look.
+        children:
+          - ReviewCenter-OTS-YamlDotNet-Parse-ErrorPosition
         tests:
           - ReviewMarkConfigParser_Parse_BrokenFile_ThrowsConfigInvalid
 

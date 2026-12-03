@@ -12,4 +12,8 @@ package ReviewCenter_App {
             requirementFiles = ("docs/reqstream/review-center/web/app.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, Entity Framework Core
+    dependency App to OtsDependencies::AspNetCore;
+    dependency App to OtsDependencies::EntityFrameworkCore;
 }

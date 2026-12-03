@@ -12,6 +12,8 @@ sections:
         justification: |
           Probes and test tooling need a trivial liveness check that does not depend on the
           user interface or on authentication.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - ServerHost_CreateApplication_HealthRoute_Returns200Healthy
 
@@ -66,6 +68,8 @@ sections:
         justification: |
           Creating the database while building the application means a ready database exists before the first
           request and a failure is found before the server starts.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite
         tests:
           - ServerHost_CreateApplication_DatabaseConfigured_CreatesFileAndServesDomainServices
 
@@ -83,6 +87,8 @@ sections:
           The ServerHost class shall keep the stored data when the application is started again on the same database.
         justification: |
           Reviews and users must survive a restart of the server.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - ServerHost_CreateApplication_RestartedOnSameDatabase_KeepsData
 

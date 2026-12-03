@@ -21,6 +21,8 @@ sections:
         justification: |
           The page is the entry to the work of one project, so a user who may see the project must first see which
           project it is.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - ProjectPage_Render_ProjectWithoutReviews_ShowsNameAndEmptyMessage
 
@@ -157,6 +159,8 @@ sections:
           member is used, so that the list shows the new role.
         justification: |
           The button must do what its label says, and the list must show the new role afterwards.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - ProjectPage_MemberActions_ToggleRoleAndRemove_ChangeTheMembership
           - ProjectPage_MemberChange_ProjectAdmin_ChangesRoleAndRemoves
@@ -1062,6 +1066,8 @@ sections:
         justification: |
           Creating a review from files is the central action of the product. Only the file name is used as the path,
           because a browser does not reveal the folder a file came from.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - NewReviewPage_CreateForm_ValidInput_CreatesReviewAndNavigatesToIt
 

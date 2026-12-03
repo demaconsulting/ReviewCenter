@@ -18,6 +18,8 @@ sections:
         justification: |
           The user record is the basis of every sign-in. The lockout state must survive a restart, or a restart would
           reset the protection against password guessing.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - UserStore_AddAsync_User_RoundTripsEveryField
 
@@ -113,6 +115,8 @@ sections:
         justification: |
           Two requests made at the same moment can both pass a check made before saving, so the database itself must
           enforce that a user name is unique, and names that differ only in case must not look like two people.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite-KeyUniqueness
         tests:
           - UserStore_AddAsync_UsernameOtherCase_ThrowsUserNameTakenAndLookupIgnoresCase
 

@@ -12,4 +12,7 @@ package ReviewCenter_AttestationSigner {
             requirementFiles = ("docs/reqstream/review-center/evidence/attestation-signer.yaml");
         }
     }
+
+    // Runtime OTS its sources use: System.Security.Cryptography.Pkcs
+    dependency AttestationSigner to OtsDependencies::Pkcs;
 }

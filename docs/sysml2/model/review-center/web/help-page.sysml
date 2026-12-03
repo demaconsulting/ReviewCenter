@@ -13,4 +13,7 @@ package ReviewCenter_HelpPage {
             requirementFiles = ("docs/reqstream/review-center/web/help-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency HelpPage to OtsDependencies::AspNetCore;
 }

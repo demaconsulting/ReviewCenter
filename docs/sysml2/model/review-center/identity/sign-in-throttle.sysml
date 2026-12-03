@@ -12,4 +12,7 @@ package ReviewCenter_SignInThrottle {
             requirementFiles = ("docs/reqstream/review-center/identity/sign-in-throttle.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency SignInThrottle to OtsDependencies::AspNetCore;
 }

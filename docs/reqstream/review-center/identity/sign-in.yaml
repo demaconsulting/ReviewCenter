@@ -13,6 +13,8 @@ sections:
           the user in with a session cookie and redirect to the requested local address.
         justification: |
           Signing in must lead the user back to where they were going, and nowhere else.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication
         tests:
           - SignIn_Login_ValidCredentials_SetsSafeSessionCookieAndRedirects
 
@@ -183,6 +185,8 @@ sections:
           The SignIn unit shall keep the session in a cookie that scripts cannot read.
         justification: |
           The session cookie is the key to the account, so it must be protected against theft by scripts.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication
         tests:
           - SignIn_Login_ValidCredentials_SetsSafeSessionCookieAndRedirects
 
@@ -225,6 +229,8 @@ sections:
         justification: |
           Without the token another site could make a browser sign a user in to an account chosen by an
           attacker, or sign the user out.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-Antiforgery
         tests:
           - SignIn_PostWithoutAntiforgeryToken_IsRefusedAndSignsNobodyIn
 
@@ -233,6 +239,8 @@ sections:
           The SignIn unit shall end the session of the signed-in user on a sign-out request.
         justification: |
           Users on a shared computer must be able to end their session.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-SignOut
         tests:
           - SignIn_Logout_SignedInUser_EndsTheSession
 
@@ -250,6 +258,8 @@ sections:
           address as the return address, for every page except the home page and the login page.
         justification: |
           Review data must only be reached by identified users.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-Redirect
         tests:
           - SignIn_ProtectedPage_Anonymous_RedirectsToLogin
 

@@ -12,4 +12,7 @@ package ReviewCenter_TotpAlgorithm {
             requirementFiles = ("docs/reqstream/review-center/identity/totp-algorithm.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Otp.NET
+    dependency TotpAlgorithm to OtsDependencies::OtpNet;
 }

@@ -17,6 +17,8 @@ sections:
         justification: |
           Acting as the owner keeps every change attributable to a person, and the id of the token tells which of the
           tokens of that person was used.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - ApiTokenAuthentication_Request_ValidToken_ActsAsTheOwner
 

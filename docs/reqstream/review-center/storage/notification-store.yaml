@@ -52,6 +52,8 @@ sections:
           confirmation.
         justification: |
           The address that waits for its code must be known until the code is typed back.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - NotificationStore_ReserveConfirmationAsync_Reserved_StoresPendingLogAndAudit
 

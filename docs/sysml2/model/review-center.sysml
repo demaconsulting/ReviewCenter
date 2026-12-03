@@ -13,6 +13,7 @@ package ReviewCenter {
     public import ReviewCenter_EvidenceSubsystem::*;
     public import ReviewCenter_ApiSubsystem::*;
     private import SoftwareItemMetadata::*;
+    private import OtsDependencies::*;
 
     doc
     /*
@@ -60,5 +61,15 @@ package ReviewCenter {
         part contentSources : ContentSourcesSubsystem;
         part evidence : EvidenceSubsystem;
         part api : ApiSubsystem;
+        part aspNetCore : AspNetCore;
+        part entityFrameworkCore : EntityFrameworkCore;
+        part git : Git;
+        part mailKit : MailKit;
+        part openApi : OpenApi;
+        part openIdConnect : OpenIdConnect;
+        part otpNet : OtpNet;
+        part pkcs : Pkcs;
+        part testResults : TestResults;
+        part yamlDotNet : YamlDotNet;
     }
 }

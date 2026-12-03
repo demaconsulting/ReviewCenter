@@ -12,4 +12,7 @@ package ReviewCenter_NotificationOptions {
             requirementFiles = ("docs/reqstream/review-center/messaging/notification-options.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency NotificationOptions to OtsDependencies::AspNetCore;
 }

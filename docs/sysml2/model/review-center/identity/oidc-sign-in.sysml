@@ -12,4 +12,8 @@ package ReviewCenter_OidcSignIn {
             requirementFiles = ("docs/reqstream/review-center/identity/oidc-sign-in.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, the OpenID Connect handler
+    dependency OidcSignIn to OtsDependencies::AspNetCore;
+    dependency OidcSignIn to OtsDependencies::OpenIdConnect;
 }

@@ -14,6 +14,8 @@ sections:
         title: The HomePage unit shall display the product name ReviewCenter as its heading.
         justification: |
           Users must be able to tell at a glance which application they have reached.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - HomePage_Render_Default_ShowsTitle
 

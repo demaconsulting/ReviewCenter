@@ -14,6 +14,8 @@ sections:
           code field that posts to the endpoint of the second step.
         justification: |
           The page is reached with a cookie only, so it must not open for somebody without a pending sign-in.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - TotpLoginPage_Render_PendingSignIn_ShowsCodeFormAndNoUserName
 

@@ -17,6 +17,8 @@ sections:
         justification: |
           Projects, their reviews, and the files of a review are the core records of the product, and each
           needs a table of its own to be stored and read back.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - DatabaseSetup_EnsureCreated_MissingFolder_CreatesFolderFileAndTables
 
@@ -27,6 +29,8 @@ sections:
         justification: |
           Review identifiers are chosen by users per project. A key that included only the identifier would
           force identifiers to be unique across all projects.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping-CompositeKeys
         tests:
           - ReviewStore_AddReviewAsync_SameIdInTwoProjects_KeepsThemApart
 
@@ -37,6 +41,8 @@ sections:
         justification: |
           Review content is fingerprinted and shown byte for byte. Storing it as text would let the database
           change line endings or reject bytes that are not valid text.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping-BinaryColumns
         tests:
           - ReviewStore_AddReviewAsync_BinaryCrLfAndEmptyFiles_StoresBytesVerbatim
 
@@ -106,6 +112,8 @@ sections:
         justification: |
           Uniqueness is enforced by the database so that concurrent requests and any programming error cannot
           leave two records for one review.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite-KeyUniqueness
         tests:
           - ReviewStore_AddReviewAsync_DuplicateKey_ThrowsReviewIdDuplicate
 
@@ -115,6 +123,8 @@ sections:
         justification: |
           Relationships are enforced by the database so that concurrent requests and any programming error
           cannot leave a review without its project.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite-Relationship
         tests:
           - ReviewStore_AddReviewAsync_UnknownProject_IsNotStored
 

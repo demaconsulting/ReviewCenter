@@ -15,6 +15,9 @@ sections:
         justification: |
           A client generator and a person who starts to write a script need the contract of the API, and they can
           fetch it before they have a token.
+        children:
+          - ReviewCenter-OTS-OpenApi-Document
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - ApiDocument_Get_NoToken_DescribesTheApiWithBearerScheme
 
@@ -42,6 +45,8 @@ sections:
         justification: |
           A client generator must know how to send the token, and a tool that can send only HTTP Basic credentials must
           see that it may.
+        children:
+          - ReviewCenter-OTS-OpenApi-Document-SecurityScheme
         tests:
           - ApiDocument_Get_NoToken_DescribesTheApiWithBearerScheme
 
@@ -70,6 +75,8 @@ sections:
           The ApiDocument unit shall produce the same document on every start.
         justification: |
           A document that changes between starts could not be compared.
+        children:
+          - ReviewCenter-OTS-OpenApi-Document-Stable
         tests:
           - ApiDocument_Get_TwoApplications_AreIdentical
 

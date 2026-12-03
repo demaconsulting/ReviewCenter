@@ -1,0 +1,50 @@
+---
+# TestResults OTS Software Requirements
+#
+# Requirements for the DemaConsulting.TestResults library, which the SelfTest subsystem uses to write the results of
+# the self-validation to a TRX or a JUnit XML file.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: TestResults Requirements
+        requirements:
+          - id: ReviewCenter-OTS-TestResults-Trx
+            title: >-
+              DemaConsulting.TestResults shall write test results to TRX text that holds the name and the outcome of
+              each test.
+            justification: |
+              The results file of the self-validation is the evidence that the qualification ran on the target
+              machine, and ReqStream reads TRX files. A passing test of the validation code confirms that the library
+              writes the TRX text with the name and the outcome of each check.
+            tags: [ots]
+            tests:
+              - Validation_Run_WithTrxResultsFile_WritesTrxFile
+          - id: ReviewCenter-OTS-TestResults-JUnit
+            title: >-
+              DemaConsulting.TestResults shall write test results to JUnit XML text that holds the name of each test.
+            justification: |
+              Many CI tools read JUnit XML files, so the self-validation can also write its results in that format. A
+              passing test of the validation code confirms that the library writes the JUnit XML text with the name of
+              each check.
+            tags: [ots]
+            tests:
+              - Validation_Run_WithXmlResultsFile_WritesXmlFile
+          - id: ReviewCenter-OTS-TestResults-NotExecuted
+            title: >-
+              DemaConsulting.TestResults shall record a test that was not executed as not executed in TRX text and as
+              skipped in JUnit XML text.
+            justification: |
+              A check that finds nothing to check must not appear as passed or as failed in the results file. A passing
+              test confirms that the library records a skipped check as not executed in TRX and as skipped in JUnit XML.
+            tags: [ots]
+            tests:
+              - Validation_Run_SkippedCheck_ReportsSkippedAndDoesNotFail
+          - id: ReviewCenter-OTS-TestResults-Duration
+            title: DemaConsulting.TestResults shall record the duration of each test in JUnit XML text.
+            justification: |
+              The time that each check took is part of the evidence of the run. A passing test confirms that the library
+              records the duration of a slow check, in seconds, in the JUnit XML text.
+            tags: [ots]
+            tests:
+              - Validation_Run_SlowCheck_RecordsDurationInResults

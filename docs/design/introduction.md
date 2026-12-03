@@ -22,32 +22,24 @@ Local items:
   Cli, Hosting, Identity, Web, Core, Messaging, Storage, ContentSources, Evidence, Api, SelfTest, and Utilities
   subsystems.
 
-OTS items:
+Runtime OTS items (shipped with the product, or run by it):
 
 - **ASP.NET Core**: integration and usage design (including cookie authentication and the Identity password hasher).
-- **BuildMark**: integration and usage design.
-- **bUnit**: integration and usage design.
 - **Entity Framework Core**: integration and usage design (including its SQLite provider).
-- **FileAssert**: integration and usage design.
+- **git**: integration and usage design (the program that is run to read repositories; a runtime prerequisite).
+- **MailKit**: integration and usage design (used to send e-mail through an SMTP server and to build the messages).
 - **Microsoft.AspNetCore.Authentication.OpenIdConnect**: integration and usage design (used for sign-in with an OpenID
   Connect provider).
 - **Microsoft.AspNetCore.OpenApi**: integration and usage design (used to generate the OpenAPI document of the API).
-- **MailKit**: integration and usage design (used to send e-mail through an SMTP server and to build the messages).
-- **OpenIddict**: integration and usage design (used only by the tests as a fake identity provider).
 - **Otp.NET**: integration and usage design (used to compute and check the one-time codes of the second factor).
-- **Pandoc**: integration and usage design.
-- **Playwright**: integration and usage design (used by the system tests to drive the web interface in a browser).
 - **System.Security.Cryptography.Pkcs**: integration and usage design (used to sign the PDF attestations).
-- **ReqStream**: integration and usage design.
-- **ReviewMark**: integration and usage design.
-- **SarifMark**: integration and usage design.
-- **SonarMark**: integration and usage design.
-- **SysML2Tools**: integration and usage design.
-- **VersionMark**: integration and usage design.
-- **WeasyPrint**: integration and usage design.
-- **xUnit**: integration and usage design.
+- **TestResults**: integration and usage design (used to write the self-validation results).
 - **YamlDotNet**: integration and usage design (used to read the review-sets of a ReviewMark configuration file).
 
+OTS tools (build, test, documentation, and compliance tooling that never ships): BuildMark, bUnit, CanvasNet,
+FileAssert, FileSystemGlobbing (a test reference), LintMark, OpenIddict (a fake identity provider of the tests),
+Pandoc, Playwright, ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, SysML2Tools, TextLint, VersionMark,
+WeasyPrint, xUnit, and YamlLint, each with its integration and usage design.
 The following topics are out of scope:
 
 - Design documents are not produced for the test projects, the test-support Puppeting library, or build pipeline CI
@@ -66,8 +58,8 @@ The software structure is modeled in SysML2 under `docs/sysml2/` and rendered to
 below by SysML2Tools as part of the build pipeline. AI agents should query the SysML2 model
 directly (see the `sysml2tools-query` skill) rather than parsing this diagram or the prose
 elsewhere in this document. The model captures the local software systems, subsystems, and
-units; the OTS items listed in Scope above are documented separately (see `docs/design/ots.md`)
-rather than modeled as SysML2 parts.
+units, the runtime OTS items as parts of the system (`docs/sysml2/model/ots.sysml`), and the OTS tools as parts of
+the toolchain (`docs/sysml2/model/tools.sysml`); their integration design is in `docs/design/ots.md`.
 
 ![Software Structure](SoftwareStructureView.svg)
 
@@ -201,11 +193,12 @@ Local software items have corresponding artifacts in parallel directory trees:
 
 The system folder is `review-center`.
 
-OTS items have integration/usage design documentation parallel to system folders:
+OTS items have integration/usage design documentation parallel to system folders (OTS tools in the `tools/`
+subfolder):
 
-- Requirements: `docs/reqstream/ots/{ots-name}.yaml`
-- Design: `docs/design/ots/{ots-name}.md`
-- Verification: `docs/verification/ots/{ots-name}.md`
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml`, `docs/reqstream/ots/tools/{tool-name}.yaml`
+- Design: `docs/design/ots/{ots-name}.md`, `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/{ots-name}.md`, `docs/verification/ots/tools/{tool-name}.md`
 
 Review-sets: defined in `.reviewmark.yaml`
 

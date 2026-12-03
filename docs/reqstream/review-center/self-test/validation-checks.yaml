@@ -50,6 +50,9 @@ sections:
           The signed review and its evidence index are the product of ReviewCenter. Running the production services
           through the whole path, from the project to the signature, shows that the pieces work together on this
           machine, on a database that is private to the run.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
+          - ReviewCenter-OTS-EfCore-Sqlite
         tests:
           - ValidationChecks_RealRun_HeavyChecks_ReportTheirDetails
           - ReviewWorkflowCheck_RunAsync_SeparateReviewerLockAndReopen_ReportsDetails
@@ -122,6 +125,8 @@ sections:
         justification: |
           The local sign-in and the re-authentication of a signature depend on the password hash; the check shows
           that it works on this platform.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-PasswordAccept
         tests:
           - ValidationChecks_PasswordHash_Run_AcceptsRightAndRejectsWrongPassword
 
@@ -130,6 +135,8 @@ sections:
           The PasswordHash check shall show that the production hasher rejects a wrong password.
         justification: |
           A hasher that accepted a wrong password would let anyone sign in.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-PasswordReject
         tests:
           - ValidationChecks_PasswordHash_Run_AcceptsRightAndRejectsWrongPassword
 
@@ -186,6 +193,8 @@ sections:
         justification: |
           The signed attestation is what an auditor opens. Verifying it with the platform cryptography, and not with
           the code that made it, proves that the document is really signed.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature
         tests:
           - ValidationChecks_RealRun_HeavyChecks_ReportTheirDetails
           - ValidationChecks_AttestationPdf_RealRun_ReportsSignatureVerifiedAndChangedByteDetected
@@ -196,6 +205,8 @@ sections:
           verification fail.
         justification: |
           A signature is only worth something if a change to the document is detectable.
+        children:
+          - ReviewCenter-OTS-Pkcs-DetachedSignature-Tamper
         tests:
           - ValidationChecks_AttestationPdf_RealRun_ReportsSignatureVerifiedAndChangedByteDetected
 
@@ -208,6 +219,8 @@ sections:
           database start-up work in the deployed executable, including a single-file publish. The host is built from
           an empty builder, so a broken appsettings.json or an environment name on the machine cannot change what the
           qualification run proves.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - ValidationChecks_HostStart_HostileEnvironment_PassesOnLoopbackAndTouchesNothingAmbient
 
@@ -281,6 +294,8 @@ sections:
         justification: |
           The login page needs the middleware, the database and the rendering of the host, so its answer shows that
           the host works.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - ValidationChecks_RealRun_HeavyChecks_ReportTheirDetails
           - ValidationChecks_HostStart_RealRun_ReportsLoginPageAndAssetServedAndCleanStop
@@ -382,6 +397,8 @@ sections:
         justification: |
           After a restore the operator wants to know, before starting the server, whether the key ring and the database
           belong together. The counts tell the operator what the ring protects without showing any of it.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection
         tests:
           - ValidationChecks_ConfiguredKeys_RingMatchesDatabase_PassesWithoutChangingAnything
 
@@ -419,6 +436,8 @@ sections:
         justification: |
           A deployment that protects its key ring with a certificate wants the check to read that ring with the same
           certificate as the server.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-Certificate
         tests:
           - ValidationChecks_ConfiguredKeys_CertificateRing_PassesAndNeverPrintsThePassword
 
@@ -439,6 +458,8 @@ sections:
         justification: |
           Secrets of another installation next to this ring cannot be read, and the ids tell the operator which rows
           are affected.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-OtherKeyRing
         tests:
           - ValidationChecks_ConfiguredKeys_SecretsOfAnotherRing_FailsWithCountsAndIds
 
@@ -796,6 +817,10 @@ sections:
         justification: |
           The file sender is the one transport that needs no mail server, so it proves the delivery path on every
           machine. A second file, or a leftover temporary file, would be a defect.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSubject
+          - ReviewCenter-OTS-MailKit-MimeText
+          - ReviewCenter-OTS-MailKit-MimeHtml
         tests:
           - ValidationChecks_NotificationMail_Run_ComposesMaskedMailAndWritesEmlFile
 

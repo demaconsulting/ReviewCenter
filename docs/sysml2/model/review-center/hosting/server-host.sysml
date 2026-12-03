@@ -12,4 +12,8 @@ package ReviewCenter_ServerHost {
             requirementFiles = ("docs/reqstream/review-center/hosting/server-host.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, Entity Framework Core
+    dependency ServerHost to OtsDependencies::AspNetCore;
+    dependency ServerHost to OtsDependencies::EntityFrameworkCore;
 }

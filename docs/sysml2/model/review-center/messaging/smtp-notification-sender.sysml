@@ -12,4 +12,8 @@ package ReviewCenter_SmtpNotificationSender {
             requirementFiles = ("docs/reqstream/review-center/messaging/smtp-notification-sender.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, MailKit
+    dependency SmtpNotificationSender to OtsDependencies::AspNetCore;
+    dependency SmtpNotificationSender to OtsDependencies::MailKit;
 }

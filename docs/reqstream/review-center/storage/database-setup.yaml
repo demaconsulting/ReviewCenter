@@ -68,6 +68,8 @@ sections:
           The DatabaseSetup class shall accept the provider name Sqlite in any letter case.
         justification: |
           SQLite is the only implemented provider, and operators should not fail on the case of its name.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite
         tests:
           - DatabaseSetup_Configure_ProviderInOtherCase_IsAccepted
 
@@ -101,6 +103,8 @@ sections:
           The DatabaseSetup class shall create the database file when it does not exist.
         justification: |
           Without a database file on first start, the first request would fail instead of finding an empty database.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite
         tests:
           - DatabaseSetup_EnsureCreated_MissingFolder_CreatesFolderFileAndTables
 
@@ -110,6 +114,8 @@ sections:
         justification: |
           A database file without its tables cannot hold any review, so the schema must be there before the first
           request.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite
         tests:
           - DatabaseSetup_EnsureCreated_MissingFolder_CreatesFolderFileAndTables
           - DatabaseSetup_EnsureCreated_CreatesReviewUserStateTableAndInboxIndexes

@@ -14,6 +14,8 @@ sections:
           where the user is one, and enabled state.
         justification: |
           System administrators need an overview of who has access and in which state each account is.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - UsersPage_Render_ExistingUsers_ListsThemWithControls
 
@@ -88,6 +90,8 @@ sections:
         justification: |
           After the first system administrator exists, users are added in the web interface rather than on the
           command line.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - NewUserPage_CreateForm_ValidInput_CreatesUserAndClearsForm
 

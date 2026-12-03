@@ -15,6 +15,8 @@ sections:
           The NotificationWorker class shall run a notification pass when it is started.
         justification: |
           News that arrived while the server was down must not wait for a whole interval.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - NotificationWorker_ExecuteAsync_Started_RunsPass
 

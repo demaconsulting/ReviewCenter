@@ -12,4 +12,8 @@ package ReviewCenter_AttestationKeyProvider {
             requirementFiles = ("docs/reqstream/review-center/evidence/attestation-key-provider.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, System.Security.Cryptography.Pkcs
+    dependency AttestationKeyProvider to OtsDependencies::AspNetCore;
+    dependency AttestationKeyProvider to OtsDependencies::Pkcs;
 }

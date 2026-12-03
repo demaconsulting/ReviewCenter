@@ -22,6 +22,8 @@ sections:
           to hand in.
         justification: |
           The reader must see first what is theirs to do, and a ballot not yet handed in is the most basic work.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - InboxPage_Render_ToAnswerAndRepliesWaiting_ShowsSectionsRowsChipsAndLinks
           - InboxPage_Render_NewSections_ShowTitlesChipsAndChecklistLinks
@@ -265,6 +267,8 @@ sections:
           The InboxPage unit shall show the items without the New badge once the button has marked them as seen.
         justification: |
           The list must show at once that the user has caught up.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - InboxPage_MarkAllRead_ClearsUnreadDots
 

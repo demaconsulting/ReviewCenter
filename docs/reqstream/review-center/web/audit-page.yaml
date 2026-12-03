@@ -14,6 +14,8 @@ sections:
           The AuditPage unit shall show the whole audit trail to a system administrator.
         justification: |
           System administrators review what happened in the system.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - AuditPage_Render_Admin_ShowsEntriesNewestFirst
 
@@ -93,6 +95,8 @@ sections:
           verifies the chain.
         justification: |
           The count shows how much of the trail was checked.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - AuditPage_Verify_IntactChain_ShowsCountAndFullHeadHash
           - AuditPage_Verify_EmptyTrail_ReportsIntactWithZeroEntries

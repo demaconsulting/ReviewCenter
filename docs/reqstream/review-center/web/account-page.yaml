@@ -12,6 +12,8 @@ sections:
           The AccountPage unit shall show a form for changing the password to a signed-in user.
         justification: |
           Users must be able to change the password without asking an administrator.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - AccountPage_Render_SignedIn_ShowsFormControls
 
@@ -22,6 +24,8 @@ sections:
         justification: |
           The current password is required so that somebody at an unattended session cannot take over the account,
           and the rules keep the new password from being weak.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - AccountPage_ChangePassword_ValidInput_ChangesOwnPasswordAndClearsFields
 

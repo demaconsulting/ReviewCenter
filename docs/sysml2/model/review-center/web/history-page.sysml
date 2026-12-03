@@ -12,4 +12,7 @@ package ReviewCenter_HistoryPage {
             requirementFiles = ("docs/reqstream/review-center/web/history-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency HistoryPage to OtsDependencies::AspNetCore;
 }

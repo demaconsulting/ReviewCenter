@@ -12,4 +12,7 @@ package ReviewCenter_InboxPage {
             requirementFiles = ("docs/reqstream/review-center/web/inbox-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency InboxPage to OtsDependencies::AspNetCore;
 }

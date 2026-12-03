@@ -12,4 +12,7 @@ package ReviewCenter_UsersPage {
             requirementFiles = ("docs/reqstream/review-center/web/users-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency UsersPage to OtsDependencies::AspNetCore;
 }

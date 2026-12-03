@@ -12,4 +12,7 @@ package ReviewCenter_TotpLoginPage {
             requirementFiles = ("docs/reqstream/review-center/web/totp-login-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency TotpLoginPage to OtsDependencies::AspNetCore;
 }

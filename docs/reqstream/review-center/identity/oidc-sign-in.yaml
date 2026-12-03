@@ -15,6 +15,10 @@ sections:
         justification: |
           The provider is a third party that proves who the person is, so an accepted answer is all that is needed
           to open a session.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Claims
+          - ReviewCenter-OTS-AspNetCore-Authentication
         tests:
           - OidcSignIn_FirstSignIn_CreatesPlainAccountAndSignsIn
 
@@ -25,6 +29,10 @@ sections:
         justification: |
           The code flow with a proof key keeps the tokens out of the browser and out of the address, and the state
           and the nonce tie the answer to the sign-in that was started.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Pkce
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-RequestState
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-RequestNonce
         tests:
           - OidcSignIn_Flow_NeverLogsSecretsAndUsesCodeFlowWithPkce
 
@@ -34,6 +42,8 @@ sections:
           nothing to the provider and set no cookie otherwise.
         justification: |
           Another site must not be able to start a sign-in in the browser of a visitor.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Authentication-Antiforgery
         tests:
           - OidcSignIn_PostWithoutValidAntiforgeryToken_IsRefusedAndProviderIsNotCalled
 
@@ -43,6 +53,8 @@ sections:
           sign-in.
         justification: |
           An answer that was not asked for by this browser could be one that an attacker made the browser send.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-State
         tests:
           - OidcSignIn_TamperedState_IsRefused
 
@@ -53,6 +65,10 @@ sections:
         justification: |
           A token that was made for another application, another provider, or another sign-in must not be accepted
           as proof of who the person is.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Nonce
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Issuer
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Audience
         tests:
           - OidcSignIn_WrongIssuerAudienceOrNonce_FailsClosed
 
@@ -61,6 +77,8 @@ sections:
           The OidcSignIn unit shall refuse an identity token that is not signed with the key of the provider.
         justification: |
           A token that anybody could make would let anybody sign in as anybody.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Signature
         tests:
           - OidcSignIn_ExpiredOrWronglySignedToken_FailsClosed
 
@@ -69,6 +87,8 @@ sections:
           The OidcSignIn unit shall refuse an identity token whose lifetime has ended.
         justification: |
           A token that was made for another moment must not be accepted, or an old answer could be used again.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-Lifetime
         tests:
           - OidcSignIn_ExpiredOrWronglySignedToken_FailsClosed
 
@@ -77,6 +97,9 @@ sections:
           The OidcSignIn unit shall end a sign-in without a session when the provider refuses the authorization code.
         justification: |
           Without the tokens of the provider nothing proves who the person is.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-ProviderRefusal
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-ProviderRefusal-NoSession
         tests:
           - OidcSignIn_ProviderRefusesTheCode_EndsWithoutSession
 
@@ -555,6 +578,9 @@ sections:
           confirmation of identity.
         justification: |
           A provider that does not ask for the password again would make the confirmation a click.
+        children:
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-RequestParameters
+          - ReviewCenter-OTS-OpenIdConnect-CodeFlow-RequestParameters-MaxAge
         tests:
           - OidcReauth_FreshSignInOfSamePerson_AllowsExactlyOneSignature
 

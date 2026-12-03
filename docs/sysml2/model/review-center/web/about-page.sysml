@@ -12,4 +12,7 @@ package ReviewCenter_AboutPage {
             requirementFiles = ("docs/reqstream/review-center/web/about-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency AboutPage to OtsDependencies::AspNetCore;
 }

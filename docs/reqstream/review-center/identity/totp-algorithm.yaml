@@ -14,6 +14,8 @@ sections:
         justification: |
           A code that differs from the one the app of the person shows would lock every enrolled person out. The
           published vectors show that the product computes what the apps compute.
+        children:
+          - ReviewCenter-OTS-OtpNet-Totp
         tests:
           - TotpAlgorithm_ComputeCode_Rfc6238Vectors_MatchThePublishedTable
 
@@ -51,6 +53,8 @@ sections:
           by 30 and rounded down, plus the offset of the code.
         justification: |
           The matched step is what the replay protection stores, so it must be the real time step.
+        children:
+          - ReviewCenter-OTS-OtpNet-Totp-TimeStep
         tests:
           - TotpAlgorithm_TryVerify_MatchedStep_IsFloorOfUnixTimeOverThirty
 
@@ -86,6 +90,9 @@ sections:
           The TotpAlgorithm class shall convert a secret to Base32 text without padding and back to the same secret.
         justification: |
           The person must be able to type the secret into an app, and the text must give back the same key.
+        children:
+          - ReviewCenter-OTS-OtpNet-Totp-Base32
+          - ReviewCenter-OTS-OtpNet-Totp-Base32-Read
         tests:
           - TotpAlgorithm_GenerateSecret_Is160BitsAndRoundTripsThroughBase32
 

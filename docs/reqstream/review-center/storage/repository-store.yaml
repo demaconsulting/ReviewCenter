@@ -17,6 +17,8 @@ sections:
           and read it back unchanged.
         justification: |
           The registry must survive a restart.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - RepositoryStore_AddAsync_Repository_RoundTripsAndAudits
 
