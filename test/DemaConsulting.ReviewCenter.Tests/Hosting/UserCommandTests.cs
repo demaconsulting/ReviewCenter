@@ -29,6 +29,7 @@ namespace DemaConsulting.ReviewCenter.Tests.Hosting;
 /// <summary>
 ///     Unit tests for the <see cref="UserCommand"/> (the <c>user add</c> verb).
 /// </summary>
+[Collection("Sequential")]
 public class UserCommandTests
 {
     /// <summary>

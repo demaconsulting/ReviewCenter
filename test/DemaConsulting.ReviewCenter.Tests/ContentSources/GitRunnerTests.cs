@@ -30,6 +30,7 @@ namespace DemaConsulting.ReviewCenter.Tests.ContentSources;
 ///     Tests for <see cref="GitRunner"/>: how git is started (no shell, curated environment, the token only in the
 ///     environment), redaction, time limits and the clear errors for a missing or unusable git.
 /// </summary>
+[Collection("Sequential")]
 public class GitRunnerTests
 {
     /// <summary>
