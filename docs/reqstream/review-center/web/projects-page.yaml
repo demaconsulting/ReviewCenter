@@ -13,6 +13,8 @@ sections:
           The ProjectsPage unit shall list every project the user may see as a row that links to its page.
         justification: |
           The projects page is where users find their work, so each project must be one click away.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - ProjectsPage_Render_ExistingProjects_ListsThemWithLinks
 
@@ -130,6 +132,8 @@ sections:
           new project.
         justification: |
           Users must be able to start a new body of work without any other tool.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - NewProjectPage_CreateForm_ValidInput_CreatesProjectAndOpensIt
 

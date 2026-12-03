@@ -72,8 +72,10 @@ action `reprotect`, which sets `KeysReprotect`; `--username` and
 After all arguments are consumed, the parser rejects a `--urls` value given without `serve`, rejects the user options
 given without `user add`, and rejects `user add` without both `--username` and `--display-name`.
 The password is not an argument: it is never read from the command line (see `UserCommand`).
+`OpenLogFile` first calls `PathHelpers.CreateParentDirectory`, so that a log file in a folder that does not exist yet
+can be written.
 Throws `ArgumentException` for unknown or malformed arguments; throws
-`InvalidOperationException` if the log file cannot be opened.
+`InvalidOperationException` if the folder of the log file cannot be created or the log file cannot be opened.
 
 **WriteLine**: Writes a message to standard output and to the log file.
 
@@ -100,8 +102,13 @@ Throws `ArgumentException` for unknown or malformed arguments; throws
 
 #### Error Handling
 
-`Create` throws `ArgumentException` ("Unsupported argument '{arg}'") for any unrecognized flag
-or missing required value. For `--urls` it throws `ArgumentException` when the value is
+`Create` throws `ArgumentException` for any unrecognized flag ("Unsupported argument '{arg}'")
+or missing required value ("{option} requires {description}"). A token that is one of the tool's own option names (an
+exact match against the parser's `KnownOptions` list, which holds every option that `ParseArgument` accepts) is
+treated as a missing value, so `--log --silent` is an error rather than a log file named `--silent`; any other value,
+including one that starts with `-` or a verb name such as `serve`, is accepted. Every `ArgumentException` of the
+parser is created without a parameter name, so its message is exactly the text given here with no
+`(Parameter 'args')` suffix. For `--urls` it throws `ArgumentException` when the value is
 missing, when the value is not an absolute http or https URL
 ("--urls requires an absolute http or https URL but was '{value}'"), and when `--urls` is
 supplied without the `serve` verb ("--urls requires the serve verb"). For `user` it throws `ArgumentException` when
@@ -111,8 +118,9 @@ value is missing, when a user option is supplied without `user add`
 ("user add requires --username and --display-name"). For `audit` it throws `ArgumentException` when the action is
 missing or is not `verify` ("audit requires the verify action"). For `keys` it throws `ArgumentException` when the
 action is missing or is not `reprotect` ("keys requires the reprotect action"). It throws
-`InvalidOperationException` ("Failed to open log file '{path}': {detail}") when the `--log`
-file cannot be opened. Both exceptions propagate to `Program.Main`.
+`InvalidOperationException` ("Failed to open log file '{path}': {detail}") when the folder of the `--log` file cannot
+be created or the file cannot be opened (an `IOException`, `UnauthorizedAccessException`, `NotSupportedException`, or
+`ArgumentException` for a malformed path is wrapped). Both exceptions propagate to `Program.Main`.
 
 `WriteLine` and `WriteError` do not throw; they write to whichever output channels are
 available.
@@ -121,7 +129,8 @@ available.
 
 #### Dependencies
 
-- **.NET BCL** — `Console`, `StreamWriter`, `Path`, and `Uri`; no other tool units are used.
+- **PathHelpers** — `CreateParentDirectory` creates the folder of the log file.
+- **.NET BCL** — `Console`, `StreamWriter`, `Path`, and `Uri`.
 
 #### Callers
 

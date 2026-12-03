@@ -214,6 +214,112 @@ public class PathHelpersTests
         // Assert: ArgumentNullException is thrown
         Assert.IsType<ArgumentNullException>(exception);
     }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory creates every missing folder of an output file path, but not the file.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder()
+    {
+        // Arrange: a file path two folder levels below a temporary folder
+        using var temp = new TemporaryDirectory();
+        var folder = Path.Combine(temp.DirectoryPath, "missing", "sub");
+        var filePath = Path.Combine(folder, "output.log");
+
+        // Act: create the folder of the file
+        PathHelpers.CreateParentDirectory(filePath);
+
+        // Assert: both folders exist and the file itself was not created
+        Assert.True(Directory.Exists(folder));
+        Assert.False(File.Exists(filePath));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory leaves an existing folder and its files as they are.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents()
+    {
+        // Arrange: an existing folder that already holds a file
+        using var temp = new TemporaryDirectory();
+        var existingFile = Path.Combine(temp.DirectoryPath, "existing.txt");
+        File.WriteAllText(existingFile, "keep");
+
+        // Act: ask for the folder of a new file in the same folder
+        PathHelpers.CreateParentDirectory(Path.Combine(temp.DirectoryPath, "output.log"));
+
+        // Assert: the existing file is unchanged
+        Assert.Equal("keep", File.ReadAllText(existingFile));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory accepts a bare file name, whose folder is the current folder.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_BareFileName_CreatesNothing()
+    {
+        // Arrange: a file name without a folder, which refers to the current folder
+        var fileName = $"path_helpers_test_{Guid.NewGuid():N}.log";
+
+        // Act: ask for the folder of the file
+        var exception = Record.Exception(() => PathHelpers.CreateParentDirectory(fileName));
+
+        // Assert: no error, and the file was not created in the current folder
+        Assert.Null(exception);
+        Assert.False(File.Exists(fileName));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws IOException when a file has the name of the folder.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException()
+    {
+        // Arrange: a file that stands where the folder of the output file must be
+        using var temp = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temp.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act: ask for a folder below the file
+        var exception = Record.Exception(() =>
+            PathHelpers.CreateParentDirectory(Path.Combine(blockingFile, "output.log")));
+
+        // Assert: the folder cannot be created, which is reported as an IOException
+        Assert.IsAssignableFrom<IOException>(exception);
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws ArgumentNullException when the file path is null.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException()
+    {
+        // Arrange: no setup required; the null file path is the input under test
+
+        // Act: ask for the folder of a null path
+        var exception = Record.Exception(() => PathHelpers.CreateParentDirectory(null!));
+
+        // Assert: ArgumentNullException is thrown
+        Assert.IsType<ArgumentNullException>(exception);
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws ArgumentException when the file path is empty or blank.
+    /// </summary>
+    /// <param name="filePath">The empty or blank path.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void PathHelpers_CreateParentDirectory_BlankPath_ThrowsArgumentException(string filePath)
+    {
+        // Arrange: no setup required; the blank path is the input under test
+
+        // Act: ask for the folder of a path that names no file
+        var exception = Record.Exception(() => PathHelpers.CreateParentDirectory(filePath));
+
+        // Assert: ArgumentException is thrown
+        Assert.IsType<ArgumentException>(exception);
+    }
 }
 
 

@@ -77,6 +77,8 @@ sections:
         justification: |
           DPAPI binds the keys to an account or machine without any secret to keep, which is the strongest protection
           available on Windows with no operator effort.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-Dpapi
         tests:
           - KeyRingProtection_Apply_Dpapi_CreatesTheEncryptorForTheScope
           - windows@KeyRingProtection_DpapiRing_WindowsKeyFileIsEncryptedAndRestartReadsIt
@@ -149,6 +151,8 @@ sections:
         justification: |
           A certificate that the operator supplies is the only way to bind the keys to a secret on Linux and macOS,
           and it also lets a ring move between machines.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-Certificate
         tests:
           - KeyRingProtection_CertificateRing_KeyFileIsEncryptedAndRestartReadsIt
           - KeyRingProtection_Apply_CertificateAndOthers_WiresTheCertificateEncryptorOnly
@@ -159,6 +163,8 @@ sections:
           after a restart with the same certificate.
         justification: |
           Keys that cannot be read after a restart would lose every stored secret.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-KeyRing
         tests:
           - KeyRingProtection_CertificateRing_KeyFileIsEncryptedAndRestartReadsIt
 
@@ -451,6 +457,8 @@ sections:
         justification: |
           A certificate expires or is replaced, and the keys that it protects must stay readable until Data Protection
           has rolled to a key that the new certificate protects.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-Certificate-Previous
         tests:
           - KeyRingProtection_CertificateRing_PreviousCertificateAndPasswordFile_StillReadTheRing
 

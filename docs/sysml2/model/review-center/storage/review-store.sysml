@@ -12,4 +12,7 @@ package ReviewCenter_ReviewStore {
             requirementFiles = ("docs/reqstream/review-center/storage/review-store.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency ReviewStore to OtsDependencies::EntityFrameworkCore;
 }

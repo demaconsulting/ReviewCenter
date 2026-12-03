@@ -12,4 +12,7 @@ package ReviewCenter_InboxStore {
             requirementFiles = ("docs/reqstream/review-center/storage/inbox-store.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency InboxStore to OtsDependencies::EntityFrameworkCore;
 }

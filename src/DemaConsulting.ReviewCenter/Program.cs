@@ -59,10 +59,9 @@ internal static class Program
     /// <returns>Exit code: 0 for success, non-zero for failure.</returns>
     /// <exception cref="Exception">Thrown when an unexpected error occurs; re-thrown after writing to stderr.</exception>
     /// <remarks>
-    ///     <see cref="ArgumentException"/> and <see cref="InvalidOperationException"/> are treated as
-    ///     expected errors: their messages are written to stderr and exit code 1 is returned without
-    ///     a stack trace. Any other exception is written to stderr and then re-thrown so that the
-    ///     runtime can record it in event logs.
+    ///     Expected failures (see <see cref="IsExpectedError"/>) have their messages written to stderr as
+    ///     <c>Error: {message}</c>, and exit code 1 is returned without a stack trace. Any other exception is
+    ///     written to stderr and then re-thrown so that the runtime can record it in event logs.
     /// </remarks>
     public static int Main(string[] args)
     {
@@ -77,15 +76,9 @@ internal static class Program
             // Return the exit code from the context
             return context.ExitCode;
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Print expected argument exceptions and return error code
-            Console.Error.WriteLine($"Error: {ex.Message}");
-            return 1;
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Print expected operation exceptions and return error code
+            // Print expected failures (bad arguments, file, data or network problems) and return error code
             Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
@@ -96,6 +89,36 @@ internal static class Program
             throw;
         }
     }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors, file-system errors
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>), bad-data
+    ///     errors (<see cref="FormatException"/>, <see cref="InvalidDataException"/>,
+    ///     <see cref="System.Text.Json.JsonException"/>), and network errors
+    ///     (<see cref="System.Net.Http.HttpRequestException"/>); otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied or the environment the tool runs in (arguments, files,
+    ///     configuration data, remote servers), so a one-line <c>Error:</c> message and exit code 1 serve the user
+    ///     better than a stack trace and a runtime crash code. <c>JsonException</c> covers the JSON configuration
+    ///     and checklist files the tool reads, and <c>HttpRequestException</c> the network calls it makes.
+    ///     YamlDotNet exceptions are deliberately not listed: the review-set parser (<c>ReviewMarkConfigParser</c>)
+    ///     already converts YAML errors into its own plain error, and naming them here would make <c>Program</c>
+    ///     depend on another off-the-shelf library. Stateless and thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or FormatException
+            or InvalidDataException
+            or System.Text.Json.JsonException
+            or System.Net.Http.HttpRequestException;
 
     /// <summary>
     ///     Runs the program logic based on the provided context, with no external stop request.

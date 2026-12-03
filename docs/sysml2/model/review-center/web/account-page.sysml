@@ -12,4 +12,7 @@ package ReviewCenter_AccountPage {
             requirementFiles = ("docs/reqstream/review-center/web/account-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency AccountPage to OtsDependencies::AspNetCore;
 }

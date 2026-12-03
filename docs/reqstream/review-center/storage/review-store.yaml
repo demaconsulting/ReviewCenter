@@ -19,6 +19,8 @@ sections:
           time as saved.
         justification: |
           A project page must show the project exactly as it was created.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - ReviewStore_AddProjectAsync_ValidProject_RoundTrips
 
@@ -58,6 +60,8 @@ sections:
         justification: |
           A review must be saved together with all of its files or not at all, and the reviewer must see the bytes
           that were uploaded.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping-BinaryColumns
         tests:
           - ReviewStore_AddReviewAsync_BinaryCrLfAndEmptyFiles_StoresBytesVerbatim
 
@@ -68,6 +72,8 @@ sections:
         justification: |
           A review identifier is unique within its project only, so two projects can each have a review of the same
           name without seeing each other's files.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping-CompositeKeys
         tests:
           - ReviewStore_AddReviewAsync_SameIdInTwoProjects_KeepsThemApart
 
@@ -183,6 +189,8 @@ sections:
           When two requests create the same review identifier at the same moment, the database refuses the
           second one. The caller must receive the same rule violation as for the ordinary duplicate check, so
           that the user sees one consistent message.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite-KeyUniqueness
         tests:
           - ReviewStore_AddReviewAsync_DuplicateKey_ThrowsReviewIdDuplicate
 
@@ -772,6 +780,8 @@ sections:
           The ReviewStore class shall refuse a slot for a review that does not exist.
         justification: |
           A slot of a review that does not exist would corrupt the record.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite-Relationship
         tests:
           - ReviewStore_AddSlotAsync_UnknownReview_IsRefusedByDatabase
 

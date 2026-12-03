@@ -2,7 +2,7 @@ package ReviewCenter_PathHelpers {
     private import SoftwareItemMetadata::*;
 
     part def PathHelpers {
-        doc /* Safe path-combination utility guarding against path-traversal. */
+        doc /* Safe path-combination utility guarding against path-traversal, and creation of the missing folder of an output file. */
 
         metadata info : SoftwareInfo {
             sourceFiles = ("src/DemaConsulting.ReviewCenter/Utilities/PathHelpers.cs");

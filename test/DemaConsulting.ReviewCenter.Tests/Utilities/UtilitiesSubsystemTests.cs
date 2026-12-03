@@ -629,5 +629,44 @@ public class UtilitiesSubsystemTests
             }
         }
     }
+
+    /// <summary>
+    ///     Test that the utilities subsystem prepares an output file path in a folder that does not exist yet, so the
+    ///     file can be written.
+    /// </summary>
+    [Fact]
+    public void UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile()
+    {
+        // Arrange: a safe output path below a folder that does not exist
+        using var temp = new TemporaryDirectory();
+        var outputFile = PathHelpers.SafePathCombine(temp.DirectoryPath, "reports/latest/result.txt");
+
+        // Act: create the folder of the output file, then write the file
+        PathHelpers.CreateParentDirectory(outputFile);
+        File.WriteAllText(outputFile, "result");
+
+        // Assert: the file was written into the new folder
+        Assert.Equal("result", File.ReadAllText(outputFile));
+    }
+
+    /// <summary>
+    ///     Test that the utilities subsystem reports a failure when the folder of an output file cannot be created.
+    /// </summary>
+    [Fact]
+    public void UtilitiesSubsystem_OutputFileWorkflow_FolderIsFile_ThrowsIOException()
+    {
+        // Arrange: a safe output path whose folder name is taken by an existing file
+        using var temp = new TemporaryDirectory();
+        var blockingFile = temp.GetFilePath("reports");
+        File.WriteAllText(blockingFile, "not a folder");
+        var outputFile = PathHelpers.SafePathCombine(temp.DirectoryPath, "reports/result.txt");
+
+        // Act: try to create the folder of the output file
+        var exception = Record.Exception(() => PathHelpers.CreateParentDirectory(outputFile));
+
+        // Assert: the failure is reported as an IOException, and the blocking file is unchanged
+        Assert.IsAssignableFrom<IOException>(exception);
+        Assert.Equal("not a folder", File.ReadAllText(blockingFile));
+    }
 }
 

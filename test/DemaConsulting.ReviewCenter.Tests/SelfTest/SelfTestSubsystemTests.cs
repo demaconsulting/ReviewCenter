@@ -21,6 +21,7 @@
 using System.Text.RegularExpressions;
 using DemaConsulting.ReviewCenter.Cli;
 using DemaConsulting.ReviewCenter.SelfTest;
+using DemaConsulting.ReviewCenter.Utilities;
 
 namespace DemaConsulting.ReviewCenter.Tests.SelfTest;
 
@@ -279,6 +280,61 @@ public partial class SelfTestSubsystemTests
             {
                 File.Delete(junitFile);
             }
+        }
+    }
+
+    /// <summary>
+    ///     Test that the self-test subsystem writes the results file of the real run into a folder that did not exist.
+    /// </summary>
+    [Fact]
+    public void SelfTestSubsystem_ValidationWorkflow_ResultsInMissingFolder_GeneratesResults()
+    {
+        // Arrange: the shared real run, whose results file was below a folder that did not exist
+
+        // Act: read the outcome of the real run
+        var run = RealValidationRun.Result;
+
+        // Assert: the folder was created and the TRX file was written into it
+        Assert.Equal(0, run.ExitCode);
+        Assert.True(run.OutputFoldersCreated, "The folders of the results and log files should have been created");
+        Assert.Contains("<TestRun", run.Trx);
+    }
+
+    /// <summary>
+    ///     Test that the self-test subsystem reports a results file whose folder is an existing file as an error on
+    ///     stderr with exit code 1.
+    /// </summary>
+    [Fact]
+    public void SelfTestSubsystem_ValidationWorkflow_ResultsFolderBlocked_EmitsErrorWithExitCodeOne()
+    {
+        // Arrange: a file that stands where the folder of the results file must be; capture the console
+        using var temp = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temp.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var args = new[] { "--validate", "--results", Path.Combine(blockingFile, "results.trx") };
+        var originalError = Console.Error;
+        var originalOut = Console.Out;
+        try
+        {
+            using var errWriter = new StringWriter();
+            using var outWriter = new StringWriter();
+            Console.SetError(errWriter);
+            Console.SetOut(outWriter);
+
+            // Act: create context and run validation with the blocked results folder
+            using var context = Context.Create(args);
+            Validation.Run(context, [FastValidationChecks.Passing()]);
+
+            // Assert: the error is on stderr, once and without an 'Error:' prefix of its own, and the exit code is 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, context.ExitCode);
+            Assert.StartsWith("Failed to write results file:", error);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            Console.SetOut(originalOut);
         }
     }
 

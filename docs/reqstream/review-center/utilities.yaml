@@ -3,8 +3,8 @@
 #
 # PURPOSE:
 # - Define requirements for the ReviewCenter Utilities subsystem
-# - The Utilities subsystem spans PathHelpers.cs (safe path-combination utilities), TemporaryDirectory.cs (scratch
-#   directories), and SecretSource.cs (secrets given inline or in a file)
+# - The Utilities subsystem spans PathHelpers.cs (safe path-combination utilities and output folders),
+#   TemporaryDirectory.cs (scratch directories), and SecretSource.cs (secrets given inline or in a file)
 # - Subsystem requirements describe the shared utility behavior available to all other subsystems
 #
 # Every requirement states one criterion. The first criterion of a topic keeps the original id; the further criteria of
@@ -68,6 +68,35 @@ sections:
           - ReviewCenter-PathHelpers-SafeCombine-NullArgument
         tests:
           - UtilitiesSubsystem_PathResolutionWorkflow_NullArguments_ThrowsArgumentNullException
+
+      # ---------------------------------------------------------------------------------------------------------------
+      # Output folders
+      # ---------------------------------------------------------------------------------------------------------------
+      - id: ReviewCenter-Utilities-OutputFolder
+        title: >-
+          The Utilities subsystem shall create the missing folders of an output file path so that the file can be
+          written.
+        justification: |
+          Every subsystem that writes an output file (the log file of the Cli subsystem, the results file of the
+          SelfTest subsystem) needs the same folder handling, so the Utilities subsystem provides it once for all.
+        children:
+          - ReviewCenter-PathHelpers-OutputFolder
+          - ReviewCenter-PathHelpers-OutputFolder-Existing
+          - ReviewCenter-PathHelpers-OutputFolder-BareName
+          - ReviewCenter-PathHelpers-OutputFolder-InvalidArgument
+        tests:
+          - UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile
+
+      - id: ReviewCenter-Utilities-OutputFolder-Blocked
+        title: >-
+          The Utilities subsystem shall report a failure when a folder of an output file path cannot be created.
+        justification: |
+          The consumers turn the failure into an error message and exit code 1, so it must reach them as an exception
+          instead of being hidden.
+        children:
+          - ReviewCenter-PathHelpers-OutputFolder-Blocked
+        tests:
+          - UtilitiesSubsystem_OutputFileWorkflow_FolderIsFile_ThrowsIOException
 
       # ---------------------------------------------------------------------------------------------------------------
       # Temporary files

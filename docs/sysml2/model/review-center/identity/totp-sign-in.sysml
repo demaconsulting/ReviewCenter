@@ -12,4 +12,7 @@ package ReviewCenter_TotpSignIn {
             requirementFiles = ("docs/reqstream/review-center/identity/totp-sign-in.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency TotpSignIn to OtsDependencies::AspNetCore;
 }

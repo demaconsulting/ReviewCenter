@@ -27,7 +27,7 @@ using Microsoft.Data.Sqlite;
 namespace DemaConsulting.ReviewCenter.Tests;
 
 /// <summary>
-///     Starts the two real self-validation runs when the test assembly starts, so that they overlap with the rest of
+///     Starts the three real self-validation runs when the test assembly starts, so that they overlap with the rest of
 ///     the suite instead of blocking the first test that reads them.
 /// </summary>
 /// <remarks>
@@ -47,19 +47,21 @@ public sealed class RealValidationRunFixture
 }
 
 /// <summary>
-///     The two real runs of the self-validation that the whole test suite shares: one in process and one as a
-///     separate <c>dotnet</c> process.
+///     The real runs of the self-validation that the whole test suite shares: one in process, one as a separate
+///     <c>dotnet</c> process, and one in process whose results file cannot be written.
 /// </summary>
 /// <remarks>
 ///     The real checks start git processes, build the production services and start a web host, which takes
 ///     seconds, so the suite runs them only here and lets every test that needs a real report read the same
-///     outcome. Both runs are started together when the test assembly starts (see
+///     outcome. The in-process and the process run are started together when the test assembly starts (see
 ///     <see cref="RealValidationRunFixture"/>), so their times overlap with each other and with the rest of the
-///     suite. All other tests use the fast check list of
-///     <c>Validation.Run(Context, IReadOnlyList{ValidationCheck})</c>.
+///     suite; the run with the blocked results file follows the in-process run. All other tests use the fast check
+///     list of <c>Validation.Run(Context, IReadOnlyList{ValidationCheck})</c>.
 ///     The run goes through <see cref="Program.Run(Context)"/> with a results file, a log file and a heading depth,
-///     so the dispatch, the report, the results file and the options are all exercised by it. The run happens at
-///     most once per test process; the tests that read it only read the finished, immutable outcome.
+///     so the dispatch, the report, the results file and the options are all exercised by it. The output files of
+///     the in-process and the process run are in folders that do not exist before the run, so the runs also show
+///     that the tool creates them. The run happens at most once per test process; the tests that read it only read
+///     the finished, immutable outcome.
 /// </remarks>
 internal static class RealValidationRun
 {
@@ -86,13 +88,25 @@ internal static class RealValidationRun
     ];
 
     /// <summary>
-    ///     The two real runs, started together so that their elapsed times overlap instead of adding up.
+    ///     The real runs. The in-process and the process run are started together so that their elapsed times overlap
+    ///     instead of adding up; the run with the blocked results file starts when the in-process run has finished, so
+    ///     it does not slow down the hermetic in-process run that other tests inspect.
     /// </summary>
-    private static readonly Lazy<(Task<Outcome> InProcess, Task<ProcessRun> Process)> _started = new(
-        () => (Task.Run(Execute), Task.Run(ExecuteProcess)));
+    private static readonly Lazy<(Task<Outcome> InProcess, Task<ProcessRun> Process, Task<BlockedResultsRun> Blocked)> _started = new(
+        () =>
+        {
+            var inProcess = Task.Run(Execute);
+            var process = Task.Run(ExecuteProcess);
+            var blocked = inProcess.ContinueWith(
+                _ => ExecuteBlockedResults(),
+                CancellationToken.None,
+                TaskContinuationOptions.None,
+                TaskScheduler.Default);
+            return (inProcess, process, blocked);
+        });
 
     /// <summary>
-    ///     Starts both real runs without waiting for them; later calls do nothing.
+    ///     Starts the real runs without waiting for them; later calls do nothing.
     /// </summary>
     /// <remarks>
     ///     Called by <see cref="RealValidationRunFixture"/> when the test assembly starts, so the runs (about ten
@@ -105,14 +119,27 @@ internal static class RealValidationRun
     }
 
     /// <summary>
-    ///     Gets the outcome of the in-process run, starting both real runs if they were not started yet.
+    ///     Gets the outcome of the in-process run, starting the real runs if they were not started yet.
     /// </summary>
     public static Outcome Result => _started.Value.InProcess.GetAwaiter().GetResult();
 
     /// <summary>
-    ///     Gets the outcome of the real process run, starting both real runs if they were not started yet.
+    ///     Gets the outcome of the real process run, starting the real runs if they were not started yet.
     /// </summary>
     internal static ProcessRun Process => _started.Value.Process.GetAwaiter().GetResult();
+
+    /// <summary>
+    ///     Gets the outcome of the in-process run whose results file cannot be written, starting the real runs if they
+    ///     were not started yet.
+    /// </summary>
+    internal static BlockedResultsRun BlockedResults => _started.Value.Blocked.GetAwaiter().GetResult();
+
+    /// <summary>
+    ///     The outcome of the real <c>--validate</c> run whose results file is below an existing file.
+    /// </summary>
+    /// <param name="ExitCode">The exit code of the run.</param>
+    /// <param name="Log">The text of the log file: the whole report, including the error.</param>
+    internal sealed record BlockedResultsRun(int ExitCode, string Log);
 
     /// <summary>
     ///     The outcome of the real <c>--validate</c> process run, which is made in a hostile environment.
@@ -129,13 +156,17 @@ internal static class RealValidationRun
     ///     What the run left in its private temporary folder, which was its <c>TEMP</c>; empty when every check
     ///     removed everything it created.
     /// </param>
+    /// <param name="ResultsFolderCreated">
+    ///     <c>true</c> when the folder of the results file, which did not exist before the run, exists after it.
+    /// </param>
     internal sealed record ProcessRun(
         int ExitCode,
         string Output,
         string ResultsContent,
         int PoisonedPort,
         IReadOnlyList<string> SentinelEntries,
-        IReadOnlyList<string> PrivateTempEntries);
+        IReadOnlyList<string> PrivateTempEntries,
+        bool ResultsFolderCreated);
 
     /// <summary>
     ///     Runs <c>dotnet ReviewCenter.dll --validate</c> once as a real process, in a hostile environment.
@@ -195,7 +226,9 @@ internal static class RealValidationRun
             ["TMPDIR"] = privateTemp.DirectoryPath
         };
 
-        var resultsFile = Path.Combine(work.DirectoryPath, "validation-results.xml");
+        // The results file is below a folder that does not exist yet, which the tool must create
+        var resultsFolder = Path.Combine(work.DirectoryPath, "results", "junit");
+        var resultsFile = Path.Combine(resultsFolder, "validation-results.xml");
         var exitCode = Runner.RunInFolder(
             out var output,
             workingFolder,
@@ -215,7 +248,8 @@ internal static class RealValidationRun
             content,
             port,
             Directory.GetFileSystemEntries(sentinel.DirectoryPath),
-            Directory.GetFileSystemEntries(privateTemp.DirectoryPath));
+            Directory.GetFileSystemEntries(privateTemp.DirectoryPath),
+            Directory.Exists(resultsFolder));
     }
 
     /// <summary>
@@ -313,13 +347,18 @@ internal static class RealValidationRun
     /// <param name="ConfiguredDatabaseCreated">
     ///     <c>true</c> when the database that the environment configures exists after the run but did not before.
     /// </param>
+    /// <param name="OutputFoldersCreated">
+    ///     <c>true</c> when the folders of the results file and of the log file, which did not exist before the run,
+    ///     exist after it.
+    /// </param>
     public sealed record Outcome(
         bool Validate,
         int HeadingDepthParsed,
         int ExitCode,
         string Log,
         string Trx,
-        bool ConfiguredDatabaseCreated);
+        bool ConfiguredDatabaseCreated,
+        bool OutputFoldersCreated);
 
     /// <summary>
     ///     Runs the validation once and reads everything back.
@@ -333,8 +372,11 @@ internal static class RealValidationRun
         Directory.CreateDirectory(folder);
         try
         {
-            var trxFile = Path.Combine(folder, "results.trx");
-            var logFile = Path.Combine(folder, "report.log");
+            // The output files are below folders that do not exist yet, which the tool must create
+            var resultsFolder = Path.Combine(folder, "results");
+            var logFolder = Path.Combine(folder, "logs");
+            var trxFile = Path.Combine(resultsFolder, "results.trx");
+            var logFile = Path.Combine(logFolder, "report.log");
             bool validate;
             int depth;
             int exitCode;
@@ -353,12 +395,40 @@ internal static class RealValidationRun
                 exitCode,
                 File.ReadAllText(logFile),
                 File.Exists(trxFile) ? File.ReadAllText(trxFile) : string.Empty,
-                configured != null && !existedBefore && File.Exists(configured));
+                configured != null && !existedBefore && File.Exists(configured),
+                Directory.Exists(resultsFolder) && Directory.Exists(logFolder));
         }
         finally
         {
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    /// <summary>
+    ///     Runs the validation once through <see cref="Program.Run(Context)"/> with a results file whose folder is an
+    ///     existing file, so the results file cannot be written.
+    /// </summary>
+    /// <returns>The exit code and the report.</returns>
+    /// <remarks>
+    ///     The run is silent and writes its report to a log file, so it never touches the console that other tests
+    ///     capture while it runs in the background.
+    /// </remarks>
+    private static BlockedResultsRun ExecuteBlockedResults()
+    {
+        using var work = new TemporaryDirectory();
+        var blockingFile = Path.Combine(work.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var logFile = Path.Combine(work.DirectoryPath, "report.log");
+        var trxFile = Path.Combine(blockingFile, "results.trx");
+
+        int exitCode;
+        using (var context = Context.Create(["--validate", "--silent", "--log", logFile, "--results", trxFile]))
+        {
+            Program.Run(context);
+            exitCode = context.ExitCode;
+        }
+
+        return new BlockedResultsRun(exitCode, File.ReadAllText(logFile));
     }
 
     /// <summary>

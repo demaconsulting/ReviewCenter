@@ -12,4 +12,7 @@ package ReviewCenter_TotpStore {
             requirementFiles = ("docs/reqstream/review-center/storage/totp-store.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency TotpStore to OtsDependencies::EntityFrameworkCore;
 }

@@ -88,6 +88,8 @@ sections:
           configuration.
         justification: |
           Operators give settings in the configuration file or in environment variables; both end in the same section.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - NotificationOptions_Bind_ReadsAllSections
 

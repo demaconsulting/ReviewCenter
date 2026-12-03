@@ -188,10 +188,10 @@ In-house items have corresponding artifacts in parallel directory trees:
 
 The system folder is `review-center`.
 
-OTS items have parallel artifacts in:
+OTS items have parallel artifacts in (OTS tools in the `tools/` subfolder):
 
-- Requirements: `docs/reqstream/ots/{ots-name}.yaml` (kebab-case)
-- Verification: `docs/verification/ots/{ots-name}.md` (kebab-case)
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml`, `docs/reqstream/ots/tools/{tool-name}.yaml` (kebab-case)
+- Verification: `docs/verification/ots/{ots-name}.md`, `docs/verification/ots/tools/{tool-name}.md` (kebab-case)
 
 Review-sets: defined in `.reviewmark.yaml`
 

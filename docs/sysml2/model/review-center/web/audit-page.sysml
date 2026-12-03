@@ -12,4 +12,7 @@ package ReviewCenter_AuditPage {
             requirementFiles = ("docs/reqstream/review-center/web/audit-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency AuditPage to OtsDependencies::AspNetCore;
 }

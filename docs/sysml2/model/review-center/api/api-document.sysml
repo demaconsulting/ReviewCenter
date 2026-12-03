@@ -13,4 +13,8 @@ package ReviewCenter_ApiDocument {
             requirementFiles = ("docs/reqstream/review-center/api/api-document.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, Microsoft.AspNetCore.OpenApi
+    dependency ApiDocument to OtsDependencies::AspNetCore;
+    dependency ApiDocument to OtsDependencies::OpenApi;
 }

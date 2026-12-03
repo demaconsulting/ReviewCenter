@@ -12,4 +12,7 @@ package ReviewCenter_PersonalAccessTokenStore {
             requirementFiles = ("docs/reqstream/review-center/storage/personal-access-token-store.yaml");
         }
     }
+
+    // Runtime OTS its sources use: Entity Framework Core
+    dependency PersonalAccessTokenStore to OtsDependencies::EntityFrameworkCore;
 }

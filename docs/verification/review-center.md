@@ -60,6 +60,10 @@ loopback TCP ports.
 - Exit code 0 is returned for all valid invocations.
 - Exit code non-zero is returned for all invalid argument combinations.
 - Results files are created at the specified paths when `--results` is used with `--validate`.
+- Missing folders of `--log` and `--results` files are created; a folder whose name is taken by a file produces one
+  error line and exit code 1.
+- An option of the tool given in place of a required value is a missing-value error, printed as `Error: ` and the
+  message with no parameter-name suffix, and no file is created for it.
 - Silent mode (`--silent`) produces empty combined output.
 - The `serve` verb starts a web server that answers `/health` with 200 and `Healthy` and serves
   the home page at `/`.
@@ -195,6 +199,31 @@ output that also appears in the combined console output. This scenario is tested
 (`--unknown`) is passed; the tool exits with a non-zero code and the combined output contains
 an error message identifying the unknown argument. This scenario is tested by
 `ReviewCenter_UnknownArgument_Provided_ReturnsError`.
+
+**ReviewCenter_LogFlag_FollowedByOption_ReportsMissingValue**: The arguments `--log --silent` are passed in an empty
+working folder; the tool exits with code 1, the combined output is exactly
+`Error: --log requires a filename argument` (no parameter-name suffix), and no file is created. This scenario is tested
+by `ReviewCenter_LogFlag_FollowedByOption_ReportsMissingValue`.
+
+**ReviewCenter_LogFlag_MissingFolder_CreatesLogFile**: The `--version` flag is combined with a `--log` path below
+two folders that do not exist; the tool exits with code 0 and the log file in the new folders holds the version. This
+scenario is tested by `ReviewCenter_LogFlag_MissingFolder_CreatesLogFile`.
+
+**ReviewCenter_LogFlag_FolderCannotBeCreated_ReportsError**: The `--log` path names a folder that is an existing
+file; the tool exits with code 1 and the combined output is one `Error: Failed to open log file ...` line with no
+`Unexpected error`. This scenario is tested by `ReviewCenter_LogFlag_FolderCannotBeCreated_ReportsError`.
+
+**ReviewCenter_ValidateWithXmlResults_MissingFolder_CreatesResultsFolder**: The shared real process run wrote its
+JUnit results file below two folders that did not exist before the run; the tool exited with code 0, the folder
+exists, and the file contains a `<testsuites` XML element. This scenario is tested by
+`ReviewCenter_ValidateWithXmlResults_MissingFolder_CreatesResultsFolder`.
+
+**ReviewCenter_ResultsFlag_FolderCannotBeCreated_ReportsError**: A shared real run through `Program.Run` with
+`--validate`, `--silent`, a log file, and a `--results` path whose folder name is taken by an existing file runs
+all ten checks without a failure, then reports `Failed to write results file:` once, without a second `Error:`
+prefix, and ends with exit code 1. The run is made in process through `Program.Run`, like the other shared in-process
+run, so that the report and the exit code can be read from the context and the log file. This scenario is tested by
+`ReviewCenter_ResultsFlag_FolderCannotBeCreated_ReportsError`.
 
 **ReviewCenter_ValidateWithDepth_DepthThree_OutputsCorrectHeadingLevel**: The shared real process
 run used `--depth 3`; the combined output contains `### DEMA Consulting` (heading at depth 3)

@@ -51,6 +51,38 @@ sections:
         tests:
           - Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode
 
+      - id: ReviewCenter-Program-ExpectedErrors
+        title: >-
+          The Program class shall report an expected failure that reaches Main as a single `Error:` line on standard
+          error and return exit code 1.
+        justification: |
+          Failures caused by what the user supplied (arguments, files, data) are reported as a plain message that the
+          operator can act on, rather than as an unexpected error with a stack trace and a runtime crash code.
+        tests:
+          - Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName
+          - Program_Main_WithLogFollowedByOption_ReportsMissingValueAndCreatesNoFile
+          - Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne
+
+      - id: ReviewCenter-Program-ExpectedErrors-Classification
+        title: >-
+          The Program class shall class argument, operation, file-system, bad-data, JSON, and HTTP request exceptions
+          as expected failures.
+        justification: |
+          These are the exceptions that input, configuration, files, and remote servers can raise in this tool; the
+          list is kept in one predicate so the expected-error path of Main covers them all. The Program_Main_* tests
+          verify that path end to end with argument and file failures; this requirement covers which types take it.
+        tests:
+          - Program_IsExpectedError_ExpectedFailure_ReturnsTrue
+
+      - id: ReviewCenter-Program-ExpectedErrors-Unexpected
+        title: >-
+          The Program class shall not class any other exception as an expected failure.
+        justification: |
+          A defect in the program must stay on the unexpected-error path, which re-throws it so that the runtime
+          records it with its stack trace.
+        tests:
+          - Program_IsExpectedError_UnexpectedFailure_ReturnsFalse
+
       - id: ReviewCenter-Program-Banner
         title: >-
           The Program class shall print a banner with the application name, the version and the copyright notice

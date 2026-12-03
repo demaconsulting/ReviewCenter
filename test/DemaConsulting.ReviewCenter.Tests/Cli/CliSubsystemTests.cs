@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.ReviewCenter.Cli;
+using DemaConsulting.ReviewCenter.Utilities;
 
 namespace DemaConsulting.ReviewCenter.Tests.Cli;
 
@@ -288,6 +289,48 @@ public class CliSubsystemTests
                 File.Delete(logFile);
             }
         }
+    }
+
+    /// <summary>
+    ///     Test that the CLI entry point creates the missing folder of the log file and writes the log into it.
+    /// </summary>
+    [Fact]
+    public void CliSubsystem_LogFlow_ContextAndProgram_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log file path below folders that do not exist
+        using var temp = new TemporaryDirectory();
+        var logFile = Path.Combine(temp.DirectoryPath, "logs", "run", "reviewcenter.log");
+
+        // Act: invoke the actual CLI entry point with the log file
+        var result = Program.Main(["--version", "--silent", "--log", logFile]);
+
+        // Assert: the run succeeded and the log in the new folder holds the version
+        Assert.Equal(0, result);
+        Assert.Contains(Program.Version, File.ReadAllText(logFile));
+    }
+
+    /// <summary>
+    ///     Test that Program rejects an option of the tool given in place of the value of another option, with the
+    ///     plain missing-value error on stderr and a non-zero exit code.
+    /// </summary>
+    /// <param name="arguments">The arguments, joined by a space.</param>
+    /// <param name="expected">The exact error line.</param>
+    [Theory]
+    [InlineData("--log --silent", "Error: --log requires a filename argument")]
+    [InlineData("serve --urls --silent", "Error: --urls requires a URL argument")]
+    public void CliSubsystem_InvalidArgs_ContextAndProgram_RejectsOptionAsValueAndExitsNonZero(
+        string arguments,
+        string expected)
+    {
+        // Arrange: an option that needs a value, followed by another option of the tool
+        var args = arguments.Split(' ');
+
+        // Act: invoke the actual CLI entry point
+        var (result, errorOutput) = RunMainCapturingError(args);
+
+        // Assert: exit code 1 and exactly the missing-value error, with no parameter-name suffix
+        Assert.Equal(1, result);
+        Assert.Equal(expected, errorOutput.Trim());
     }
 
     /// <summary>

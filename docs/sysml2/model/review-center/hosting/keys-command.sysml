@@ -12,4 +12,8 @@ package ReviewCenter_KeysCommand {
             requirementFiles = ("docs/reqstream/review-center/hosting/keys-command.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, Entity Framework Core
+    dependency KeysCommand to OtsDependencies::AspNetCore;
+    dependency KeysCommand to OtsDependencies::EntityFrameworkCore;
 }

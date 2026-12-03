@@ -15,4 +15,10 @@ package ReviewCenter_ValidationChecks {
 
         part temporaryDirectory : TemporaryDirectory;
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, Entity Framework Core, MailKit, System.Security.Cryptography.Pkcs
+    dependency ValidationChecks to OtsDependencies::AspNetCore;
+    dependency ValidationChecks to OtsDependencies::EntityFrameworkCore;
+    dependency ValidationChecks to OtsDependencies::MailKit;
+    dependency ValidationChecks to OtsDependencies::Pkcs;
 }

@@ -100,6 +100,8 @@ sections:
         justification: |
           The throttle must protect a server that is started without any setting. The defaults allow a user a few
           typing errors, equal to the attempts of the account lockout, and still make guessing slow.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - SignInThrottleOptions_Defaults_AreFiveTwentyAndFiveMinutes
 

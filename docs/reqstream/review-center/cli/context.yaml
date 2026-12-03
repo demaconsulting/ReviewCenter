@@ -128,6 +128,37 @@ sections:
           - Context_Create_DepthFlag_ZeroValue_ThrowsArgumentException
           - Context_Create_DepthFlag_ExceedsMaxValue_ThrowsArgumentException
 
+      - id: ReviewCenter-Context-InvalidArgs-OptionAsValue
+        title: >-
+          The Context class shall reject an option that needs a value with the missing-value error when the next
+          argument is one of the options of the tool.
+        justification: |
+          Taking another option as the value would swallow that option, for example `--log --silent` would write a
+          log file named `--silent` and run without the silent mode that the operator asked for.
+        tests:
+          - Context_Create_OptionAsValue_ThrowsMissingValueError
+
+      - id: ReviewCenter-Context-InvalidArgs-DashValue
+        title: >-
+          The Context class shall accept a value that starts with `-` or is the name of a verb, when it is not one of
+          the options of the tool.
+        justification: |
+          File names such as `-results.trx` or `serve` are valid, so only an exact option name of the tool is taken as
+          a missing value.
+        tests:
+          - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
+          - Context_Create_ResultsFlag_VerbNameValue_SetsResultsFile
+
+      - id: ReviewCenter-Context-InvalidArgs-PlainMessage
+        title: >-
+          The Context class shall report an argument error with a message that has no parameter-name suffix.
+        justification: |
+          The message is printed to the operator as it is, so a `(Parameter 'args')` suffix would be noise that names
+          an internal variable instead of anything the operator typed.
+        tests:
+          - Context_Create_UnknownArgument_MessageHasNoParameterName
+          - Context_Create_ArgumentError_MessageHasNoParameterName
+
       - id: ReviewCenter-Context-ConsoleOutput
         title: The Context class shall write output to the console unless the silent flag is set.
         justification: |
@@ -152,6 +183,14 @@ sections:
           log file as well as on the console.
         tests:
           - Context_WriteError_WritesToLogFile
+
+      - id: ReviewCenter-Context-LogOutput-MissingFolder
+        title: The Context class shall create the missing folder of the log file before it opens the file.
+        justification: |
+          Pipelines direct their logs into a folder that a later step collects, which may not exist yet; failing there
+          would lose the record of the run.
+        tests:
+          - Context_Create_LogFlag_MissingFolder_CreatesLogFile
 
       - id: ReviewCenter-Context-Silent
         title: The Context class shall suppress normal console output when the silent flag is set.
@@ -191,6 +230,14 @@ sections:
           compliance workflows.
         tests:
           - Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException
+
+      - id: ReviewCenter-Context-LogFailure-Folder
+        title: The Context class shall report an error when the folder of the log file cannot be created.
+        justification: |
+          A folder that cannot be created, for example because a file has its name, means the log cannot be written,
+          which must be reported like any other log file that cannot be opened.
+        tests:
+          - Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException
 
       - id: ReviewCenter-Context-Serve
         title: The Context class shall record that the serve verb was specified.

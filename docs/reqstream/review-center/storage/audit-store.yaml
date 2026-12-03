@@ -19,6 +19,8 @@ sections:
           a gap.
         justification: |
           A gap or a fork in the sequence would make a healthy trail look tampered with.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - AuditStore_AppendAsync_SequentialAppends_GapFreeLinkedAndVerifiable
 

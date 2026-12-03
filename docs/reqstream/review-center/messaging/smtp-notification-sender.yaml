@@ -20,6 +20,9 @@ sections:
           The SmtpNotificationSender class shall deliver a message to the SMTP server of the settings.
         justification: |
           Delivering the mail is the purpose of the transport.
+        children:
+          - ReviewCenter-OTS-MailKit-Smtp
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -29,6 +32,8 @@ sections:
           the mail.
         justification: |
           The server decides whether to accept the mail by the sender it is given, so it must be the configured one.
+        children:
+          - ReviewCenter-OTS-MailKit-EnvelopeSender
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -38,6 +43,8 @@ sections:
           recipient of the mail.
         justification: |
           The mail must reach the person it is meant for.
+        children:
+          - ReviewCenter-OTS-MailKit-EnvelopeRecipient
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -46,6 +53,8 @@ sections:
           The SmtpNotificationSender class shall deliver the subject of the message as the subject of the mail.
         justification: |
           The subject is what a person reads first.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSubject
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -55,6 +64,8 @@ sections:
           sender of the mail.
         justification: |
           People recognize the mail of an installation by the name it carries.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSender
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -64,6 +75,8 @@ sections:
           mail.
         justification: |
           Mail clients that show no formatted text must still show the content.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeText
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -72,6 +85,8 @@ sections:
           The SmtpNotificationSender class shall deliver the HTML body of the message as the HTML part of the mail.
         justification: |
           Mail clients that show formatted text use the HTML part.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeHtml
         tests:
           - SmtpNotificationSender_Send_DeliversMessageToServer
 
@@ -81,6 +96,8 @@ sections:
           header of the mail.
         justification: |
           A name with a comma, quotes or angle brackets must not turn into a second sender or a second header.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSenderName
         tests:
           - SmtpNotificationSender_Send_SpecialCharacters_DoNotLeaveTheirHeader
 
@@ -90,6 +107,8 @@ sections:
           subject header of the mail.
         justification: |
           A subject must never add a header such as a hidden recipient to the mail.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSubjectHeader
         tests:
           - SmtpNotificationSender_Send_SpecialCharacters_DoNotLeaveTheirHeader
 
@@ -98,6 +117,8 @@ sections:
           The SmtpNotificationSender class shall deliver a subject that contains characters outside ASCII unchanged.
         justification: |
           Names and words of many languages appear in subjects and must reach the reader unchanged.
+        children:
+          - ReviewCenter-OTS-MailKit-MimeSubjectEncoding
         tests:
           - SmtpNotificationSender_Send_SpecialCharacters_DoNotLeaveTheirHeader
 
@@ -116,6 +137,8 @@ sections:
         justification: |
           The credentials are the user name and the password. Mail servers of an organization accept mail only from a
           known user.
+        children:
+          - ReviewCenter-OTS-MailKit-Auth
         tests:
           - SmtpNotificationSender_Send_WithCredentials_Authenticates
 
@@ -124,6 +147,8 @@ sections:
           The SmtpNotificationSender class shall report a send error when the server refuses the credentials.
         justification: |
           A mail that was not accepted must not be taken for a delivered mail.
+        children:
+          - ReviewCenter-OTS-MailKit-AuthRefused
         tests:
           - SmtpNotificationSender_Send_WrongPassword_ThrowsWithoutSecret
 
@@ -132,6 +157,8 @@ sections:
           The SmtpNotificationSender class shall report a send error when the server refuses the recipient.
         justification: |
           A mail that was not accepted must not be taken for a delivered mail.
+        children:
+          - ReviewCenter-OTS-MailKit-RecipientRefused
         tests:
           - SmtpNotificationSender_Send_RecipientRefused_ThrowsWithoutAddress
 
@@ -140,6 +167,8 @@ sections:
           The SmtpNotificationSender class shall report a send error when the server cannot be reached.
         justification: |
           The caller must be able to tell that no mail was sent, and to try again later.
+        children:
+          - ReviewCenter-OTS-MailKit-Unreachable
         tests:
           - SmtpNotificationSender_Send_ServerUnreachable_Throws
 
@@ -185,6 +214,8 @@ sections:
           canceled.
         justification: |
           A server that stops must not wait for a mail server; a cancellation is not a failure of the mail server.
+        children:
+          - ReviewCenter-OTS-MailKit-Cancellation
         tests:
           - SmtpNotificationSender_Send_Canceled_ThrowsOperationCanceled
 
@@ -209,6 +240,8 @@ sections:
           The SmtpNotificationSender class shall use an unencrypted connection for the TLS mode None.
         justification: |
           The mode None is meant for a mail server on the local machine and must not secretly use encryption.
+        children:
+          - ReviewCenter-OTS-MailKit-Tls
         tests:
           - SmtpNotificationSender_MapTls_MapsEveryMode
 
@@ -217,6 +250,8 @@ sections:
           The SmtpNotificationSender class shall upgrade the connection to TLS for the TLS mode StartTls.
         justification: |
           This is how a submission service on port 587 expects to be used.
+        children:
+          - ReviewCenter-OTS-MailKit-Tls
         tests:
           - SmtpNotificationSender_MapTls_MapsEveryMode
 
@@ -225,6 +260,8 @@ sections:
           The SmtpNotificationSender class shall use TLS from the first byte for the TLS mode Implicit.
         justification: |
           This is how a service on port 465 expects to be used.
+        children:
+          - ReviewCenter-OTS-MailKit-Tls
         tests:
           - SmtpNotificationSender_MapTls_MapsEveryMode
 

@@ -12,4 +12,8 @@ package ReviewCenter_UserCommand {
             requirementFiles = ("docs/reqstream/review-center/hosting/user-command.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, Entity Framework Core
+    dependency UserCommand to OtsDependencies::AspNetCore;
+    dependency UserCommand to OtsDependencies::EntityFrameworkCore;
 }

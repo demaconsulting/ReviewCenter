@@ -20,6 +20,7 @@
 
 using DemaConsulting.ReviewCenter.Cli;
 using DemaConsulting.ReviewCenter.Hosting;
+using DemaConsulting.ReviewCenter.Utilities;
 using Microsoft.Data.Sqlite;
 
 namespace DemaConsulting.ReviewCenter.Tests;
@@ -203,6 +204,139 @@ public class ProgramTests
     }
 
     /// <summary>
+    ///     Test that Main prints an argument error as exactly 'Error: ' and the intended message.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName()
+    {
+        // Arrange: capture stderr
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with an invalid argument
+            var result = Program.Main(["--invalid-argument"]);
+
+            // Assert: exit code 1 and the message carries no "(Parameter 'args')" suffix
+            Assert.Equal(1, result);
+            Assert.Equal("Error: Unsupported argument '--invalid-argument'", errWriter.ToString().Trim());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Main reports an option given in place of the --log value as a missing value, and creates no file
+    ///     named after that option.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithLogFollowedByOption_ReportsMissingValueAndCreatesNoFile()
+    {
+        // Arrange: capture stderr; a file named like the option would be created in the current folder
+        var strayFile = Path.GetFullPath("--silent");
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with another option where the log file name belongs
+            var result = Program.Main(["--log", "--silent"]);
+
+            // Assert: exit code 1, the plain missing-value message, and no file named '--silent'
+            Assert.Equal(1, result);
+            Assert.Equal("Error: --log requires a filename argument", errWriter.ToString().Trim());
+            Assert.False(File.Exists(strayFile), "The option must not be taken as the log file name");
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Main reports a file failure (a log file whose folder is an existing file) as one 'Error:' line with
+    ///     exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a file that stands where the folder of the log file must be; capture stderr
+        using var temp = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temp.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with a log file that cannot be created
+            var result = Program.Main(["--version", "--log", Path.Combine(blockingFile, "reviewcenter.log")]);
+
+            // Assert: Main's expected-error catch printed one 'Error:' line and returned 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: Failed to open log file", error);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that the classification used by Main's expected-error catch includes every argument, file, data, and
+    ///     network failure type that the tool expects.
+    /// </summary>
+    /// <remarks>
+    ///     Only the classification is verified here. Main's catch, stderr format, and exit code are verified end to
+    ///     end by the Program_Main_* tests, with argument failures and a file failure.
+    /// </remarks>
+    [Fact]
+    public void Program_IsExpectedError_ExpectedFailure_ReturnsTrue()
+    {
+        // Arrange: one failure of every expected kind, including IOException subclasses
+        Exception[] failures =
+        [
+            new ArgumentException("message"),
+            new InvalidOperationException("message"),
+            new IOException("message"),
+            new FileNotFoundException("message"),
+            new DirectoryNotFoundException("message"),
+            new UnauthorizedAccessException("message"),
+            new FormatException("message"),
+            new InvalidDataException("message"),
+            new System.Text.Json.JsonException("message"),
+            new System.Net.Http.HttpRequestException("message")
+        ];
+
+        // Act & Assert: each is classed as an expected error
+        Assert.All(failures, failure => Assert.True(Program.IsExpectedError(failure), failure.GetType().Name));
+    }
+
+    /// <summary>
+    ///     Test that a programming fault is not classed as an expected error.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UnexpectedFailure_ReturnsFalse()
+    {
+        // Arrange: a failure that indicates a defect, not bad input
+        var exception = new NullReferenceException("message");
+
+        // Act: classify the failure
+        var expected = Program.IsExpectedError(exception);
+
+        // Assert: it is not classed as expected, so it stays on the unexpected-error path
+        Assert.False(expected);
+    }
+
+    /// <summary>
     ///     Test that Run with short version flag -v displays version.
     /// </summary>
     [Fact]
@@ -294,7 +428,9 @@ public class ProgramTests
     [Fact]
     public async Task Program_Run_WithServeVerb_StartsServerAndStopsOnCancellation()
     {
-        // Arrange: serve on a free loopback port, silent so no console noise
+        // Arrange: wait for the shared hermetic validation run first, because this server creates the database that
+        // the test process configures and that run proves it does not create; serve on a free loopback port, silent
+        _ = RealValidationRun.Result;
         var url = $"http://127.0.0.1:{ServerProcess.GetFreePort()}";
         using var context = Context.Create(["serve", "--urls", url, "--silent"]);
         using var cts = new CancellationTokenSource();
@@ -338,7 +474,9 @@ public class ProgramTests
     [Fact]
     public void Program_Run_WithServeVerb_PortInUse_ReportsError()
     {
-        // Arrange: occupy a port so the server cannot bind it
+        // Arrange: wait for the shared hermetic validation run first (see the test above); occupy a port so the server
+        // cannot bind it
+        _ = RealValidationRun.Result;
         using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
         listener.Start();
         try

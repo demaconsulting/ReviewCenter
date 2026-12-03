@@ -20,6 +20,7 @@
 
 using DemaConsulting.ReviewCenter.Cli;
 using DemaConsulting.ReviewCenter.Core;
+using DemaConsulting.ReviewCenter.Utilities;
 
 namespace DemaConsulting.ReviewCenter.Tests;
 
@@ -531,6 +532,111 @@ public class ContextTests
     }
 
     /// <summary>
+    ///     Test that an argument error message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnknownArgument_MessageHasNoParameterName()
+    {
+        // Arrange: no setup required; the unknown argument is the input under test
+
+        // Act: parse an unknown argument
+        var exception = Record.Exception(() => Context.Create(["--unknown"]));
+
+        // Assert: the message is the intended text only, as Program prints it to the user
+        var argumentException = Assert.IsType<ArgumentException>(exception);
+        Assert.Equal("Unsupported argument '--unknown'", argumentException.Message);
+    }
+
+    /// <summary>
+    ///     Test that the argument checks of the verbs and options of the tool report their message without a
+    ///     parameter-name suffix.
+    /// </summary>
+    /// <param name="arguments">The arguments, joined by a space.</param>
+    /// <param name="expected">The exact message of the error.</param>
+    [Theory]
+    [InlineData("--urls http://localhost:5001", "--urls requires the serve verb")]
+    [InlineData("serve --urls ftp://localhost:21", "--urls requires an absolute http or https URL but was 'ftp://localhost:21'")]
+    [InlineData("--depth 7", "--depth requires an integer between 1 and 6 for a heading depth argument")]
+    [InlineData("--check-config", "--check-config requires --validate")]
+    [InlineData("--system-admin", "--username, --display-name and --system-admin require the user add verb")]
+    [InlineData("user add --username alice", "user add requires --username and --display-name")]
+    [InlineData("user remove", "user requires the add action")]
+    [InlineData("audit", "audit requires the verify action")]
+    [InlineData("keys rotate", "keys requires the reprotect action")]
+    public void Context_Create_ArgumentError_MessageHasNoParameterName(string arguments, string expected)
+    {
+        // Arrange: the arguments that break one rule of the parser
+        var args = arguments.Split(' ');
+
+        // Act: parse the arguments
+        var exception = Record.Exception(() => Context.Create(args));
+
+        // Assert: the message is exactly the intended text
+        var argumentException = Assert.IsType<ArgumentException>(exception);
+        Assert.Equal(expected, argumentException.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the value of another option is reported as a missing
+    ///     value instead of being taken as the value.
+    /// </summary>
+    /// <param name="arguments">The arguments, joined by a space.</param>
+    /// <param name="option">The option whose value is missing.</param>
+    /// <param name="description">The description of the missing value in the message.</param>
+    [Theory]
+    [InlineData("--log --silent", "--log", "a filename argument")]
+    [InlineData("--validate --results --validate", "--results", "a results filename argument")]
+    [InlineData("--validate --result --help", "--result", "a results filename argument")]
+    [InlineData("--depth -v", "--depth", "a heading depth argument")]
+    [InlineData("serve --urls --check-config", "--urls", "a URL argument")]
+    [InlineData("user add --username --display-name Alice", "--username", "a user name argument")]
+    [InlineData("user add --username alice --display-name --system-admin", "--display-name", "a display name argument")]
+    public void Context_Create_OptionAsValue_ThrowsMissingValueError(string arguments, string option, string description)
+    {
+        // Arrange: an option that needs a value, followed by another option of the tool
+        var args = arguments.Split(' ');
+
+        // Act: parse the arguments
+        var exception = Record.Exception(() => Context.Create(args));
+
+        // Assert: the usual missing-value error for that option is reported
+        var argumentException = Assert.IsType<ArgumentException>(exception);
+        Assert.Equal($"{option} requires {description}", argumentException.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Arrange: no setup required; the arguments are the input under test
+
+        // Act: give a file name that starts with '-' but is not an option name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert: the value is taken as the file name
+        Assert.Equal("-results.trx", context.ResultsFile);
+        Assert.Equal(0, context.ExitCode);
+    }
+
+    /// <summary>
+    ///     Test that a value that is the name of a verb is taken as the value, not as the verb.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_VerbNameValue_SetsResultsFile()
+    {
+        // Arrange: no setup required; the arguments are the input under test
+
+        // Act: give a file name that is the name of the serve verb
+        using var context = Context.Create(["--results", "serve"]);
+
+        // Assert: the value is the file name and the verb was not requested
+        Assert.Equal("serve", context.ResultsFile);
+        Assert.False(context.Serve);
+    }
+
+    /// <summary>
     ///     Test creating a context with --log flag but no value throws exception.
     /// </summary>
     [Fact]
@@ -869,6 +975,45 @@ public class ContextTests
 
         // Assert: an InvalidOperationException is thrown
         Assert.IsType<InvalidOperationException>(exception);
+    }
+
+    /// <summary>
+    ///     Test that --log creates the folder of the log file when it does not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log file path below a folder that does not exist
+        using var temp = new TemporaryDirectory();
+        var logFile = Path.Combine(temp.DirectoryPath, "missing", "sub", "output.log");
+
+        // Act: open the log and write to it
+        using (var context = Context.Create(["--log", logFile]))
+        {
+            context.WriteLine("Test message");
+        }
+
+        // Assert: the folders and the log file were created
+        Assert.Contains("Test message", File.ReadAllText(logFile));
+    }
+
+    /// <summary>
+    ///     Test that --log reports an InvalidOperationException when the folder of the log file cannot be created.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException()
+    {
+        // Arrange: a file that stands where the folder of the log file must be
+        using var temp = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temp.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act: create a context whose log folder cannot be created
+        var exception = Record.Exception(() => Context.Create(["--log", Path.Combine(blockingFile, "output.log")]));
+
+        // Assert: the usual log-open error is reported
+        var operationException = Assert.IsType<InvalidOperationException>(exception);
+        Assert.StartsWith("Failed to open log file", operationException.Message);
     }
 }
 

@@ -19,6 +19,8 @@ sections:
           exit code 0 when every entry of the trail verifies.
         justification: |
           Scripts and scheduled jobs check the trail without the web interface and alert on the exit code.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - AuditCommand_Run_IntactTrail_ReportsEntryCountWithExitCodeZero
 

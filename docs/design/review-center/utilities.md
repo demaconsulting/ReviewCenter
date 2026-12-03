@@ -7,7 +7,8 @@
 The `Utilities` subsystem provides shared utility functions for the ReviewCenter. It
 supplies reusable, independently testable helpers consumed by other subsystems. Its
 responsibilities are safe file-path manipulation, protecting callers from path-traversal
-vulnerabilities when constructing paths from caller-supplied inputs; uniquely named
+vulnerabilities when constructing paths from caller-supplied inputs; the creation of the missing folder of an output
+file; uniquely named
 temporary directories that are removed when disposed; and the resolution of a secret that an
 operator gives inline or in a file. The `Utilities` subsystem
 contains three units: `PathHelpers`, `TemporaryDirectory`, and `SecretSource`.
@@ -25,6 +26,16 @@ that escapes the base directory.
 - *Constraints*: Throws `ArgumentNullException` for null inputs; throws `ArgumentException`
   when the combined path escapes the base directory; may propagate `NotSupportedException` or
   `PathTooLongException` from underlying BCL path operations.
+
+**PathHelpers.CreateParentDirectory**: Creates the folder that will hold an output file.
+
+- *Type*: In-process .NET static method.
+- *Role*: Provider.
+- *Contract*: Accepts `string filePath`. Creates every missing folder of the file's path; an
+  existing folder is left unchanged. Does not create the file.
+- *Constraints*: Throws `ArgumentNullException` for a null path and `ArgumentException` for an
+  empty, blank, or invalid path; propagates `IOException`, `UnauthorizedAccessException`, and `NotSupportedException`
+  when a folder cannot be created. Callers report these as errors.
 
 **SecretSource.Resolve**: Resolves a secret from an inline setting or from a file setting.
 
@@ -49,6 +60,11 @@ path of its directory and of every file inside it, so a caller-supplied name can
 outside the directory that is deleted on disposal. All uses in the codebase originate from the
 `SelfTest` subsystem, whose checks each keep their files in one `TemporaryDirectory` so that
 nothing a check creates outlives it.
+
+`PathHelpers.CreateParentDirectory` is the one place that prepares an output file path: every output file of the
+command-line interface (the `--log` file opened by `Context` in the `Cli` subsystem and the `--results` file written
+by `Validation` in the `SelfTest` subsystem) passes through it first, so a missing folder is created the same way
+everywhere.
 
 `SecretSource` is independent of the other two units. It holds no state and reads a file only when the
 file setting is used. It lives here, and not with its first consumer, because every subsystem that holds a

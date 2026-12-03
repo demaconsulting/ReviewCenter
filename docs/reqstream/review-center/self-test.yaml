@@ -23,6 +23,7 @@ sections:
           - ReviewCenter-Validation-Run
           - ReviewCenter-Validation-Run-ExitCode
           - ReviewCenter-Validation-Run-InputValidation
+          - ReviewCenter-Validation-Run-InformationTable
           - ReviewCenter-Validation-Timing
           - ReviewCenter-Validation-Timing-ResultDuration
           - ReviewCenter-Validation-Timing-ListedOrder
@@ -284,3 +285,37 @@ sections:
           - ReviewCenter-Validation-InvalidExtension-ExitCode
         tests:
           - SelfTestSubsystem_ValidationWorkflow_WithUnsupportedExtension_EmitsErrorAndNoFile
+
+      - id: ReviewCenter-SelfTest-ResultsFolder
+        title: >-
+          The tool shall create the missing folder of the self-validation results file before it writes the file.
+        justification: |
+          The results file is qualification evidence that pipelines collect from a folder of their choice, which may
+          not exist yet; a run must not lose its evidence because of that.
+        children:
+          - ReviewCenter-Validation-ResultsFolder
+        tests:
+          - SelfTestSubsystem_ValidationWorkflow_ResultsInMissingFolder_GeneratesResults
+
+      - id: ReviewCenter-SelfTest-ResultsWriteFailure
+        title: >-
+          The tool shall report an error on stderr when the self-validation results file or its folder cannot be
+          written.
+        justification: |
+          Evidence that was asked for but not written must be reported, so that nobody relies on a results file that
+          does not exist.
+        children:
+          - ReviewCenter-Validation-ResultsWriteFailure
+        tests:
+          - SelfTestSubsystem_ValidationWorkflow_ResultsFolderBlocked_EmitsErrorWithExitCodeOne
+
+      - id: ReviewCenter-SelfTest-ResultsWriteFailure-ExitCode
+        title: >-
+          The tool shall set exit code 1 when the self-validation results file or its folder cannot be written.
+        justification: |
+          A pipeline decides on the exit code, so a run whose evidence could not be written must not look like a
+          success.
+        children:
+          - ReviewCenter-Validation-ResultsWriteFailure-ExitCode
+        tests:
+          - SelfTestSubsystem_ValidationWorkflow_ResultsFolderBlocked_EmitsErrorWithExitCodeOne

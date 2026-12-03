@@ -16,15 +16,17 @@ flags and write output. The `Cli` subsystem contains one unit: `Context`.
 - *Type*: In-process .NET static method.
 - *Role*: Provider.
 - *Contract*: Parses `string[] args` into flag properties and opens the log file if `--log` is
-  present. Returns a fully initialized `Context`. Accepts `--result` as a legacy alias for
+  present, creating the folder of the log file when it does not exist. Returns a fully initialized `Context`. Accepts
+  `--result` as a legacy alias for
   `--results`, the `serve` verb, `--urls <url>`, which sets the listen URL for `serve`
   (default `http://localhost:5000`), the `user add` verb with `--username <name>`, `--display-name <name>`, and the
   switch `--system-admin`, the `audit verify` verb, and the `keys reprotect` verb.
 - *Constraints*: Throws `ArgumentException` for unknown or malformed arguments, including
   `--urls` without a value, `--urls` with a value that is not an absolute http or https URL,
   `--urls` without the `serve` verb, a user option without `user add`, `user add` without a user name and a display
-  name, `audit` without the `verify` action, and `keys` without the `reprotect` action; throws
-  `InvalidOperationException` when the log file
+  name, `audit` without the `verify` action, `keys` without the `reprotect` action, and an option of the tool given
+  in place of a required value; the message has no parameter-name suffix. Throws
+  `InvalidOperationException` when the folder of the log file cannot be created or the log file
   cannot be opened.
 
 **Context.Serve**, **Context.Urls**, **Context.UserAdd**, **Context.Username**, **Context.DisplayName**,
@@ -78,7 +80,8 @@ The `Cli` subsystem contains only the `Context` unit; there is no subsystem-leve
 own. All behavior is provided by `Context`. The `Program` unit creates a `Context` at the start
 of each invocation and passes it to all other units that produce output.
 
-The subsystem has no dependencies on other tool subsystems; it uses .NET BCL types
+The subsystem depends on one other tool subsystem: `Context` calls `PathHelpers.CreateParentDirectory` (see
+*Utilities*) to create the folder of the log file. Otherwise it uses .NET BCL types
 (`Console`, `StreamWriter`, `Uri`); it has no use of the `Core` subsystem. The
 `Hosting` subsystem depends on it in the other
 direction: `ServerHost` reads the listen URL and the silent option from `Context`, and reports

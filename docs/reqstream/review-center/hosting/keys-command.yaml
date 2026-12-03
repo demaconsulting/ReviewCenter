@@ -21,6 +21,8 @@ sections:
         justification: |
           Re-protecting is what makes an old key file, and the certificate that protected it, retirable, and it needs
           a new key to protect with.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-KeyRing
         tests:
           - KeysCommand_Run_NewKey_IsTheOnlyOneReferencedAndOldKeyIsReported
 
@@ -37,6 +39,8 @@ sections:
           The KeysCommand class shall store every repository token protected with the new key.
         justification: |
           Only when no stored token needs an older key can the older key file be retired.
+        children:
+          - ReviewCenter-OTS-EfCore-Sqlite
         tests:
           - KeysCommand_Run_NewKey_IsTheOnlyOneReferencedAndOldKeyIsReported
           - KeysCommand_Run_SecondRun_IsIdempotentAndGivesAnotherKey
@@ -55,6 +59,8 @@ sections:
           protected again.
         justification: |
           A rotation that loses a secret on the way would be worse than none.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection
         tests:
           - KeysCommand_Run_SecretsOfTheRing_AreStillReadableAfterwards
           - KeysCommand_Run_SecondRun_IsIdempotentAndGivesAnotherKey
@@ -156,6 +162,8 @@ sections:
           protected secret cannot be read with the current key ring.
         justification: |
           Re-protecting what cannot be read would not rescue it, and would destroy the chance to restore the ring.
+        children:
+          - ReviewCenter-OTS-AspNetCore-DataProtection-OtherKeyRing
         tests:
           - KeysCommand_Run_UnreadableSecret_RefusesAndChangesNothing
 

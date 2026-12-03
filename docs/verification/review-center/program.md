@@ -16,6 +16,10 @@ N/A - standard test environment.
 - All unit tests pass with zero failures.
 - Exit code 0 is returned for all valid flag combinations.
 - Exit code 1 is returned when invalid arguments are supplied to `Program.Main`.
+- Exit code 1 and one `Error:` line on stderr are returned by `Program.Main` for an invalid argument, for an option
+  given in place of the `--log` value (no file is created), and for a log file whose folder cannot be created.
+- Argument, operation, file-system, bad-data, JSON, and HTTP request exceptions are classed as expected errors;
+  other exceptions are not.
 - `Program.Version` returns a non-empty, non-null string.
 - The `serve` verb starts the server, which stops on cancellation with exit code 0; a start-up
   failure is reported through exit code 1 and not an exception.
@@ -54,6 +58,33 @@ assembly attributes. This scenario is tested by `Program_Version_ReturnsNonEmpty
 `["--invalid-argument"]`; the exit code is 1, confirming that invalid arguments are caught and
 handled without re-throwing. This scenario is tested by
 `Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode`.
+
+**Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is invoked with
+`["--invalid-argument"]`; the exit code is 1 and standard error is exactly
+`Error: Unsupported argument '--invalid-argument'`, with no `(Parameter 'args')` suffix. This scenario is tested by
+`Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName`.
+
+**Program_Main_WithLogFollowedByOption_ReportsMissingValueAndCreatesNoFile**: `Program.Main` is invoked with
+`["--log", "--silent"]`; the exit code is 1, standard error is exactly `Error: --log requires a filename argument`,
+and no file named `--silent` exists in the current folder. This scenario is tested by
+`Program_Main_WithLogFollowedByOption_ReportsMissingValueAndCreatesNoFile`.
+
+**Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne**: `Program.Main` is invoked with a `--log` path whose
+folder name is taken by an existing file; standard error holds one line that starts with
+`Error: Failed to open log file` and the exit code is 1, confirming that a file failure goes through the
+expected-error catch of `Main`. This scenario is tested by
+`Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
+
+**Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` is called with an
+`ArgumentException`, `InvalidOperationException`, `IOException`, `FileNotFoundException`,
+`DirectoryNotFoundException`, `UnauthorizedAccessException`, `FormatException`, `InvalidDataException`,
+`JsonException`, and `HttpRequestException`; it returns true for each. This verifies only the classification: these
+types take the expected-error catch of `Program.Main`, whose report and exit code are verified end to end by the
+`Program_Main_*` error scenarios. This scenario is tested by `Program_IsExpectedError_ExpectedFailure_ReturnsTrue`.
+
+**Program_IsExpectedError_UnexpectedFailure_ReturnsFalse**: `Program.IsExpectedError` is called with a
+`NullReferenceException`; it returns false, so the failure stays on the unexpected-error path. This scenario is
+tested by `Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.
 
 **Program_Run_WithShortVersionFlag_DisplaysVersion**: `Program.Run` is called with a context
 from `["-v"]`; the output contains the version string and exit code is 0. This scenario is

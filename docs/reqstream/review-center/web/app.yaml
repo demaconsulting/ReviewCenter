@@ -14,6 +14,8 @@ sections:
           The App unit shall render every page inside an HTML document that sets the base address.
         justification: |
           Pages need a common document around them so that relative links resolve.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - App_Render_ServedAtRoot_ContainsShellElements
 
@@ -67,6 +69,8 @@ sections:
           The App unit shall show the home page for the root URL.
         justification: |
           Users must reach the home page at the root address.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - Routes_Render_RootUrl_RendersHomePage
 
@@ -380,6 +384,8 @@ sections:
           action of the signed-in user.
         justification: |
           A reviewer should see from every page that something waits, without opening the inbox.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - MainLayout_Render_UserWithActionItems_ShowsInboxTabWithCount
           - MainLayout_Render_TwoUsers_KeepsTheirCountsApart

@@ -12,4 +12,7 @@ package ReviewCenter_LoginPage {
             requirementFiles = ("docs/reqstream/review-center/web/login-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency LoginPage to OtsDependencies::AspNetCore;
 }

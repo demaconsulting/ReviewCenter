@@ -12,4 +12,7 @@ package ReviewCenter_SignIn {
             requirementFiles = ("docs/reqstream/review-center/identity/sign-in.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency SignIn to OtsDependencies::AspNetCore;
 }

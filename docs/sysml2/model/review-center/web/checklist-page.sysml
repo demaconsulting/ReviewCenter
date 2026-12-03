@@ -12,4 +12,7 @@ package ReviewCenter_ChecklistPage {
             requirementFiles = ("docs/reqstream/review-center/web/checklist-page.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency ChecklistPage to OtsDependencies::AspNetCore;
 }

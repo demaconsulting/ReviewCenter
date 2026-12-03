@@ -12,4 +12,7 @@ package ReviewCenter_AttestationEndpoint {
             requirementFiles = ("docs/reqstream/review-center/evidence/attestation-endpoint.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency AttestationEndpoint to OtsDependencies::AspNetCore;
 }

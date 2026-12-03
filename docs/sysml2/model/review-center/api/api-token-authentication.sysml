@@ -12,4 +12,7 @@ package ReviewCenter_ApiTokenAuthentication {
             requirementFiles = ("docs/reqstream/review-center/api/api-token-authentication.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency ApiTokenAuthentication to OtsDependencies::AspNetCore;
 }

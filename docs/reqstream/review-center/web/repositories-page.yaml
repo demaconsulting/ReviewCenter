@@ -17,6 +17,8 @@ sections:
           enabled state.
         justification: |
           Whoever manages the project needs to see what is registered for it and whether each repository can be used.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - RepositoriesPage_Render_Repositories_ShowsTokenStateOnlyAndNoDelete
           - RepositoriesPage_Render_ProjectAdmin_ShowsRepositoriesAndActions
@@ -108,6 +110,8 @@ sections:
           location, a user name, and a token.
         justification: |
           Registering a repository is how an administrator makes a source reachable for the reviews of the project.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components-Events
         tests:
           - NewRepositoryPage_CreateForm_WithToken_StoresItWriteOnlyAndClearsFields
 

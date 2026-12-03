@@ -12,4 +12,7 @@ package ReviewCenter_ReviewSetParser {
             requirementFiles = ("docs/reqstream/review-center/content-sources/review-set-parser.yaml");
         }
     }
+
+    // Runtime OTS its sources use: YamlDotNet
+    dependency ReviewSetParser to OtsDependencies::YamlDotNet;
 }

@@ -76,7 +76,7 @@ reviewcenter --validate --results results.trx
 The `--result` option is an accepted alias for `--results`.
 
 The results file format is determined by the file extension: `.trx` for TRX (MSTest) format,
-or `.xml` for JUnit format.
+or `.xml` for JUnit format. The folder of the results file is created when it does not exist.
 
 When a validation test fails, the tool exits with a non-zero exit code.
 
@@ -100,13 +100,13 @@ Example validation report:
 ```text
 # DEMA Consulting ReviewCenter
 
-| Information         | Value                                              |
-| :------------------ | :------------------------------------------------- |
-| Tool Version        | 1.0.0                                              |
-| Machine Name        | BUILD-SERVER                                       |
-| OS Version          | Ubuntu 22.04.3 LTS                                 |
-| DotNet Runtime      | .NET 10.0.0                                        |
-| Time Stamp          | 2024-01-15 10:30:00 UTC                            |
+| Information    | Value                                              |
+| :------------- | :------------------------------------------------- |
+| Tool Version   | 1.0.0                                              |
+| Machine Name   | BUILD-SERVER                                       |
+| OS Version     | Ubuntu 22.04.3 LTS                                 |
+| DotNet Runtime | .NET 10.0.0                                        |
+| Time Stamp     | 2024-01-15 10:30:00 UTC                            |
 
 ✓ ReviewCenter_GitAvailable - Passed (432 ms): git version 2.51.0.windows.2 (minimum 2.31)
 ✓ ReviewCenter_GitRoundTrip - Passed (4363 ms): 2 commits, 2 changes, file read back unchanged
@@ -294,6 +294,9 @@ Write output to a log file:
 reviewcenter --log output.log
 ```
 
+The folder of the log file is created when it does not exist, for example with
+`--log artifacts/logs/reviewcenter.log`.
+
 ## Error Handling
 
 Unrecognized arguments cause the tool to print an error message to standard error and exit
@@ -303,8 +306,14 @@ with a non-zero exit code. For example:
 Error: Unsupported argument '--unknown'
 ```
 
+An option that needs a value does not take another option as that value: `reviewcenter --log --silent` prints
+`Error: --log requires a filename argument` instead of creating a log file named `--silent`.
+
 This behavior enables automated scripts and CI/CD pipelines to detect and surface
-misconfiguration failures automatically.
+misconfiguration failures automatically. Argument errors, and a log file that cannot be opened, are found before
+`--silent` and `--log` take effect, so they are always printed and never logged. Errors found later, such as a
+results file that cannot be written, follow `--silent` and `--log`: they are hidden from the console by `--silent`,
+written to the log file by `--log`, and still give exit code 1.
 
 ## Review Lock and Independence Reference
 

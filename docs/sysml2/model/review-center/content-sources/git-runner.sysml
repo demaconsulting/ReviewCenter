@@ -12,4 +12,7 @@ package ReviewCenter_GitRunner {
             requirementFiles = ("docs/reqstream/review-center/content-sources/git-runner.yaml");
         }
     }
+
+    // Runtime OTS its sources use: git
+    dependency GitRunner to OtsDependencies::Git;
 }

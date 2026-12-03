@@ -12,4 +12,7 @@ package ReviewCenter_AuditCommand {
             requirementFiles = ("docs/reqstream/review-center/hosting/audit-command.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency AuditCommand to OtsDependencies::AspNetCore;
 }

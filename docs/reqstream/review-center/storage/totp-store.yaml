@@ -17,6 +17,8 @@ sections:
           users.
         justification: |
           A person who has only started the setup must not be asked for a second factor yet.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - TotpStore_SavePendingAsync_RoundTripsAndReplacesAPendingEnrollment
 

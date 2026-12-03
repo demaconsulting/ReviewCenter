@@ -23,6 +23,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using DemaConsulting.ReviewCenter.Cli;
 using DemaConsulting.ReviewCenter.SelfTest.Checks;
+using DemaConsulting.ReviewCenter.Utilities;
 using DemaConsulting.TestResults;
 using DemaConsulting.TestResults.IO;
 
@@ -170,21 +171,50 @@ internal static class Validation
     }
 
     /// <summary>
+    ///     Minimum width of the value column of the validation information table.
+    /// </summary>
+    /// <remarks>
+    ///     Typical values fit in 50 characters; a longer value widens the whole column so every row
+    ///     of the table keeps the same width.
+    /// </remarks>
+    private const int MinimumValueWidth = 50;
+
+    /// <summary>
     ///     Prints the validation header with system information.
     /// </summary>
     /// <param name="context">The context for output.</param>
+    /// <remarks>
+    ///     The header, the separator and every row are padded to one name width and one value width, so every
+    ///     line of the table has the same length: the name column is as wide as its longest text, and the value
+    ///     column is <see cref="MinimumValueWidth"/> characters or as wide as the longest value.
+    /// </remarks>
     private static void PrintValidationHeader(Context context)
     {
         var heading = new string('#', context.HeadingDepth);
         context.WriteLine($"{heading} DEMA Consulting ReviewCenter");
         context.WriteLine("");
-        context.WriteLine("| Information         | Value                                              |");
-        context.WriteLine("| :------------------ | :------------------------------------------------- |");
-        context.WriteLine($"| Tool Version        | {Program.Version,-50} |");
-        context.WriteLine($"| Machine Name        | {Environment.MachineName,-50} |");
-        context.WriteLine($"| OS Version          | {RuntimeInformation.OSDescription,-50} |");
-        context.WriteLine($"| DotNet Runtime      | {RuntimeInformation.FrameworkDescription,-50} |");
-        context.WriteLine($"| Time Stamp          | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC{"",-29} |");
+
+        // Collect the rows first so both columns can be as wide as their longest text
+        (string Name, string Value)[] rows =
+        [
+            ("Tool Version", Program.Version),
+            ("Machine Name", Environment.MachineName),
+            ("OS Version", RuntimeInformation.OSDescription),
+            ("DotNet Runtime", RuntimeInformation.FrameworkDescription),
+            ("Time Stamp", $"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
+        ];
+        const string nameHeader = "Information";
+        var nameWidth = Math.Max(nameHeader.Length, rows.Max(row => row.Name.Length));
+        var valueWidth = Math.Max(MinimumValueWidth, rows.Max(row => row.Value.Length));
+
+        // Write the header, the separator and the rows with the same two column widths
+        context.WriteLine($"| {nameHeader.PadRight(nameWidth)} | {"Value".PadRight(valueWidth)} |");
+        context.WriteLine($"| :{new string('-', nameWidth - 1)} | :{new string('-', valueWidth - 1)} |");
+        foreach (var (name, value) in rows)
+        {
+            context.WriteLine($"| {name.PadRight(nameWidth)} | {value.PadRight(valueWidth)} |");
+        }
+
         context.WriteLine("");
     }
 
@@ -216,17 +246,21 @@ internal static class Validation
             }
             else
             {
-                context.WriteError($"Error: Unsupported results file format '{extension}'. Use .trx or .xml extension.");
+                context.WriteError($"Unsupported results file format '{extension}'. Use .trx or .xml extension.");
                 return;
             }
 
+            // Create the folder of the results file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(context.ResultsFile);
             File.WriteAllText(context.ResultsFile, content);
             context.WriteLine($"Results written to {context.ResultsFile}");
         }
-        // Generic catch is justified here as a top-level handler to log file write errors
+        // Generic catch is justified here as a top-level handler to report file write errors: IOException (for
+        // example a file that has the name of the folder), UnauthorizedAccessException, NotSupportedException and
+        // ArgumentException (a malformed path) are all expected and reported the same way
         catch (Exception ex)
         {
-            context.WriteError($"Error: Failed to write results file: {ex.Message}");
+            context.WriteError($"Failed to write results file: {ex.Message}");
         }
     }
 }

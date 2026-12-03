@@ -1,9 +1,11 @@
 ---
 # Quality/process requirements grouping ReviewCenter's use of off-the-shelf
-# (OTS) process tooling. These requirements exist so that OTS-derived requirements
+# (OTS) tools. These requirements exist so that the OTS tool requirements
 # (which describe capabilities the repository's build/quality pipeline relies on
 # from third-party tools, not user-visible tool functionality) are not reported
 # as orphans by `dotnet reqstream --requirements requirements.yaml --enforce`.
+# Runtime OTS requirements trace to the unit requirements that rely on them.
+# CI only lints and fails on findings; fixing is a local fix.ps1 step.
 sections:
   - title: Quality Requirements
     requirements:
@@ -218,256 +220,6 @@ sections:
         children:
           - ReviewCenter-OTS-SysML2Tools-Render
 
-      - id: Quality-WebPlatform
-        title: The repository shall rely on ASP.NET Core to host the web application.
-        tags: [quality]
-        justification: |
-          The ReviewCenter web service runs on ASP.NET Core with Kestrel. This
-          grouping requirement links the ASP.NET Core hosting OTS requirement to the
-          quality root so it participates in orphan detection without being falsely
-          reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Host
-
-      - id: Quality-WebPlatform-Components
-        title: The repository shall rely on ASP.NET Core to render the components of the web application.
-        tags: [quality]
-        justification: |
-          The user interface is built from Razor components that Blazor Server
-          renders and drives. This grouping requirement links the ASP.NET Core
-          component OTS requirements to the quality root so they participate in
-          orphan detection without being falsely reported as disconnected from tool
-          functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Components
-
-      - id: Quality-WebPlatform-Components-Events
-        title: >-
-          The repository shall rely on ASP.NET Core to handle the user events of the components of the web
-          application.
-        tags: [quality]
-        justification: |
-          A button click or an input change in the browser must reach the Razor component that handles it, or the
-          interactive pages would show but not react. This grouping requirement links the ASP.NET Core event OTS
-          requirement to the quality root so it participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Components-Events
-
-      - id: Quality-WebPlatform-Authentication
-        title: The repository shall rely on ASP.NET Core to issue a session cookie to a user who signs in.
-        tags: [quality]
-        justification: |
-          The sign-in with a local account keeps the user signed in with the cookie authentication of the
-          framework. This grouping requirement links the ASP.NET Core cookie OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Authentication
-
-      - id: Quality-WebPlatform-Authentication-SignOut
-        title: The repository shall rely on ASP.NET Core to end the session of a user who signs out.
-        tags: [quality]
-        justification: |
-          A user who signs out must not keep access to the protected pages, which depends on the sign-out of the
-          cookie authentication. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Authentication-SignOut
-
-      - id: Quality-WebPlatform-Authentication-Redirect
-        title: >-
-          The repository shall rely on ASP.NET Core to redirect a request for a protected page without a signed-in user
-          to the login page.
-        tags: [quality]
-        justification: |
-          A visitor who is not signed in must be led to the login page instead of seeing a protected page, which
-          depends on the authorization of the framework. This grouping requirement links that OTS requirement to the
-          quality root so it participates in orphan detection without being falsely reported as disconnected from tool
-          functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Authentication-Redirect
-
-      - id: Quality-WebPlatform-Authentication-Antiforgery
-        title: The repository shall rely on ASP.NET Core to refuse a form post that carries no antiforgery token.
-        tags: [quality]
-        justification: |
-          A form post that another web site forges must not change data in the name of a signed-in user, which
-          depends on the antiforgery protection of the framework. This grouping requirement links that OTS
-          requirement to the quality root so it participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Authentication-Antiforgery
-
-      - id: Quality-WebPlatform-Authentication-PasswordAccept
-        title: >-
-          The repository shall rely on the password hasher of ASP.NET Core to accept the right password against its
-          hash.
-        tags: [quality]
-        justification: |
-          A user who types the right password must be able to sign in, which depends on the verification of the
-          password hasher. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Authentication-PasswordAccept
-
-      - id: Quality-WebPlatform-Authentication-PasswordReject
-        title: >-
-          The repository shall rely on the password hasher of ASP.NET Core to reject a wrong password against a hash.
-        tags: [quality]
-        justification: |
-          A wrong password must never sign a user in, which depends on the verification of the password hasher. This
-          grouping requirement links that OTS requirement to the quality root so it participates in orphan detection
-          without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-Authentication-PasswordReject
-
-      - id: Quality-WebPlatform-DataProtection
-        title: The repository shall rely on ASP.NET Core to encrypt the secrets that the web application stores.
-        tags: [quality]
-        justification: |
-          The access tokens of git repositories are stored only encrypted, with the
-          Data Protection of the framework. This grouping requirement links the
-          ASP.NET Core data protection OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection
-
-      - id: Quality-WebPlatform-DataProtection-KeyRing
-        title: >-
-          The repository shall rely on ASP.NET Core to keep its keys in a key ring in a folder, so that protected text
-          can be read again after a restart.
-        tags: [quality]
-        justification: |
-          The stored secrets must still be readable after the service has been restarted, which depends on the keys
-          that survive in the key ring folder. This grouping requirement links that OTS requirement to the quality
-          root so it participates in orphan detection without being falsely reported as disconnected from tool
-          functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection-KeyRing
-
-      - id: Quality-WebPlatform-DataProtection-OtherKeyRing
-        title: >-
-          The repository shall rely on ASP.NET Core to refuse to decrypt text that was protected with another key ring.
-        tags: [quality]
-        justification: |
-          A copy of the database is useless without the key ring that protected it, which depends on the keys of the
-          key ring. This grouping requirement links that OTS requirement to the quality root so it participates in
-          orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection-OtherKeyRing
-
-      - id: Quality-WebPlatform-DataProtection-Purpose
-        title: >-
-          The repository shall rely on ASP.NET Core to refuse to decrypt text that was protected for another purpose.
-        tags: [quality]
-        justification: |
-          Text protected for one use must not be readable by another use of the same key ring, which depends on the
-          purpose that the data protection binds into the encrypted text. This grouping requirement links that OTS
-          requirement to the quality root so it participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection-Purpose
-
-      - id: Quality-WebPlatform-DataProtection-Certificate
-        title: >-
-          The repository shall rely on ASP.NET Core to encrypt the key files of the key ring with a certificate.
-        tags: [quality]
-        justification: |
-          A key file that is copied from the key ring folder must not reveal the key, which depends on the
-          encryption of the key files with the certificate that the operator supplies. This grouping requirement
-          links that OTS requirement to the quality root so it participates in orphan detection without being falsely
-          reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection-Certificate
-
-      - id: Quality-WebPlatform-DataProtection-PreviousCertificate
-        title: >-
-          The repository shall rely on ASP.NET Core to decrypt the key files of the key ring with a previous
-          certificate when the current certificate did not encrypt them.
-        tags: [quality]
-        justification: |
-          An operator who replaces the certificate must still be able to read the key files that the earlier
-          certificate encrypted, which depends on the previous-certificate support of the framework. This grouping
-          requirement links that OTS requirement to the quality root so it participates in orphan detection without
-          being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection-Certificate-Previous
-
-      - id: Quality-WebPlatform-DataProtection-Dpapi
-        title: >-
-          The repository shall rely on ASP.NET Core to encrypt the key files of the key ring with DPAPI on Windows.
-        tags: [quality]
-        justification: |
-          On Windows the key files can be protected at rest with DPAPI, which depends on the DPAPI protection of the
-          framework. This grouping requirement links that OTS requirement to the quality root so it participates in
-          orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-AspNetCore-DataProtection-Dpapi
-
-      - id: Quality-DataStorage
-        title: >-
-          The repository shall rely on Entity Framework Core with SQLite to return the entities that it saved
-          unchanged.
-        tags: [quality]
-        justification: |
-          The Storage subsystem keeps its data in a SQLite database through
-          Entity Framework Core, and every record must come back as it was saved. This grouping requirement links
-          the EF Core mapping OTS requirements to the quality root so they participate in orphan detection
-          without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-EfCore-Mapping
-          - ReviewCenter-OTS-EfCore-Mapping-BinaryColumns
-
-      - id: Quality-DataStorage-CompositeKeys
-        title: >-
-          The repository shall rely on Entity Framework Core to map a composite key that spans a project and a review
-          identifier.
-        tags: [quality]
-        justification: |
-          A review is identified by its project and its own identifier together, so the mapping of the table
-          depends on composite keys. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-EfCore-Mapping-CompositeKeys
-
-      - id: Quality-DataStorage-Database
-        title: >-
-          The repository shall rely on the Entity Framework Core SQLite provider to create a database file with the
-          tables of the model on first use.
-        tags: [quality]
-        justification: |
-          A new installation starts without a database file and must be able to create one without a separate setup
-          step. This grouping requirement links that OTS requirement to the quality root so it participates in orphan
-          detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-EfCore-Sqlite
-
-      - id: Quality-DataStorage-KeyUniqueness
-        title: >-
-          The repository shall rely on the Entity Framework Core SQLite provider to make the database refuse a
-          duplicate key.
-        tags: [quality]
-        justification: |
-          A second record with the key of an existing one must not overwrite or double it, so the Storage subsystem
-          depends on the uniqueness that the database enforces. This grouping requirement links that OTS requirement
-          to the quality root so it participates in orphan detection without being falsely reported as disconnected
-          from tool functionality.
-        children:
-          - ReviewCenter-OTS-EfCore-Sqlite-KeyUniqueness
-
-      - id: Quality-DataStorage-Relationship
-        title: >-
-          The repository shall rely on the Entity Framework Core SQLite provider to make the database refuse a review
-          that belongs to no project.
-        tags: [quality]
-        justification: |
-          A review without a project would be unreachable, so the Storage subsystem depends on the relationship that
-          the database enforces. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-EfCore-Sqlite-Relationship
-
       - id: Quality-ComponentTesting
         title: The repository shall rely on bUnit to verify the Razor components of the web interface in memory.
         tags: [quality]
@@ -639,177 +391,6 @@ sections:
           orphan detection without being falsely reported as disconnected from tool functionality.
         children:
           - ReviewCenter-OTS-Playwright-Chromium-Screenshot
-      - id: Quality-SourceAccess
-        title: >-
-          The repository shall rely on the installed git program to mirror repositories into bare repository folders.
-        tags: [quality]
-        justification: |
-          The ContentSources subsystem reads source code by running git, and it starts by mirroring the repository.
-          This grouping requirement links the git mirror OTS requirement to the quality root so it participates in
-          orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access
-
-      - id: Quality-SourceAccess-ChildProcess
-        title: >-
-          The repository shall rely on the installed git program to be started directly by the service, with its
-          arguments as a list and no shell.
-        tags: [quality]
-        justification: |
-          A repository name or a revision from outside must never be read by a shell as a command, which depends on
-          starting git directly with a list of arguments. This grouping requirement links that OTS requirement to the
-          quality root so it participates in orphan detection without being falsely reported as disconnected from
-          tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ChildProcess
-
-      - id: Quality-SourceAccess-Output
-        title: >-
-          The repository shall rely on the installed git program to write its result to the standard output of the
-          child process.
-        tags: [quality]
-        justification: |
-          The service reads what git found from the standard output of the process that it started. This grouping
-          requirement links that OTS requirement to the quality root so it participates in orphan detection without
-          being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-Output
-
-      - id: Quality-SourceAccess-ExitCode
-        title: The repository shall rely on the installed git program to end a call that fails with a nonzero exit code.
-        tags: [quality]
-        justification: |
-          The service tells a failed git call from a successful one by the exit code. This grouping requirement links
-          that OTS requirement to the quality root so it participates in orphan detection without being falsely
-          reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ExitCode
-
-      - id: Quality-SourceAccess-ErrorText
-        title: >-
-          The repository shall rely on the installed git program to write an error text to the error output of a call
-          that fails.
-        tags: [quality]
-        justification: |
-          The service shows the operator why a git call failed, from the error text that git writes. This grouping
-          requirement links that OTS requirement to the quality root so it participates in orphan detection without
-          being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ErrorText
-
-      - id: Quality-SourceAccess-Revision
-        title: >-
-          The repository shall rely on the installed git program to resolve a branch, a tag, or a commit name to the
-          identity of a commit.
-        tags: [quality]
-        justification: |
-          A review is pinned to one commit, but users name the content to review by branch, tag, or commit, so the
-          service needs git to turn the name into the identity of the commit. This grouping requirement links that OTS
-          requirement to the quality root so it participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ResolveRevision
-
-      - id: Quality-SourceAccess-RevisionRefusal
-        title: The repository shall rely on the installed git program to refuse a revision that is unknown.
-        tags: [quality]
-        justification: |
-          A name that git does not know must not select a commit, so the service depends on the refusal by git. This
-          grouping requirement links that OTS requirement to the quality root so it participates in orphan detection
-          without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ResolveRevision-Refusal
-
-      - id: Quality-SourceAccess-RevisionUnsafe
-        title: >-
-          The repository shall rely on the installed git program to refuse a revision that could be read as an option.
-        tags: [quality]
-        justification: |
-          A name that git would read as an option must not select a commit or change the call, so the service depends
-          on the refusal by git. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ResolveRevision-Unsafe
-
-      - id: Quality-SourceAccess-ListFiles
-        title: The repository shall rely on the installed git program to list the files of a commit.
-        tags: [quality]
-        justification: |
-          A review without an earlier revision covers every file of the commit, which the service reads from the list
-          that git gives. This grouping requirement links that OTS requirement to the quality root so it participates
-          in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ListFiles
-
-      - id: Quality-SourceAccess-ListChanges
-        title: >-
-          The repository shall rely on the installed git program to list the files that changed between two commits.
-        tags: [quality]
-        justification: |
-          A review of a change covers the files that differ between a baseline and a head, which the service reads
-          from the list of changes that git gives. This grouping requirement links that OTS requirement to the quality
-          root so it participates in orphan detection without being falsely reported as disconnected from tool
-          functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ListChanges
-
-      - id: Quality-SourceAccess-ListChanges-Renames
-        title: >-
-          The repository shall rely on the installed git program to list a rename as one deleted file and one added
-          file when rename detection is off.
-        tags: [quality]
-        justification: |
-          The service compares commits without rename detection, so that every change is one deletion or one
-          addition. This grouping requirement links that OTS requirement to the quality root so it participates in
-          orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ListChanges-Renames
-
-      - id: Quality-SourceAccess-ListChanges-EntryModes
-        title: The repository shall rely on the installed git program to give the mode of every changed entry.
-        tags: [quality]
-        justification: |
-          The service reviews only the content of regular files, so it skips symbolic links and submodules by the
-          mode that git gives. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ListChanges-EntryModes
-
-      - id: Quality-SourceAccess-ReadFile
-        title: The repository shall rely on the installed git program to give the exact bytes of a file of a commit.
-        tags: [quality]
-        justification: |
-          The review shows and compares the exact content of a file, so binary content and carriage returns must come
-          back unchanged. This grouping requirement links that OTS requirement to the quality root so it participates
-          in orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Access-ReadFile
-
-      - id: Quality-SourceAccess-Credentials
-        title: >-
-          The repository shall rely on the installed git program to send credentials that it is given in its process
-          environment as a Basic authorization header to the server.
-        tags: [quality]
-        justification: |
-          Tokens must reach the server without appearing in a command line or a URL, so the service hands them to git
-          through the environment of the process. This grouping requirement links that OTS requirement to the quality
-          root so it participates in orphan detection without being falsely reported as disconnected from tool
-          functionality.
-        children:
-          - ReviewCenter-OTS-Git-Credentials
-
-      - id: Quality-SourceAccess-CredentialsNotStored
-        title: >-
-          The repository shall rely on the installed git program not to write the credentials that it is given into
-          the top-level files of the mirror, including its configuration.
-        tags: [quality]
-        justification: |
-          A token that stays in the mirror on disk would outlive the git process, so the service depends on git not
-          storing it. This grouping requirement links that OTS requirement to the quality root so it participates in
-          orphan detection without being falsely reported as disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-Git-Credentials-NotStored
-
       - id: Quality-PatternVerification
         title: The repository shall rely on FileSystemGlobbing to verify the selection pattern matcher in its tests.
         tags: [quality]
@@ -820,49 +401,39 @@ sections:
         children:
           - ReviewCenter-OTS-FileSystemGlobbing-Reference
 
-      - id: Quality-ConfigurationReading
-        title: The repository shall rely on YamlDotNet to read the review-sets of the ReviewMark configuration file.
+      - id: Quality-StaticAnalysis-SonarScan
+        title: The repository shall rely on SonarScanner to submit the static analysis of the build to SonarCloud.
         tags: [quality]
         justification: |
-          The ContentSources subsystem reads the review-sets of the configuration file of a repository with a YAML
-          library. This grouping requirement links the YamlDotNet OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
+          The SonarCloud quality gate that SonarMark reports is computed from the analysis that SonarScanner submits.
+          This grouping requirement links that OTS requirement to the quality root so it participates in orphan
+          detection without being falsely reported as disconnected from tool functionality.
         children:
-          - ReviewCenter-OTS-YamlDotNet-Parse
+          - ReviewCenter-OTS-SonarScanner-Analysis
 
-      - id: Quality-ConfigurationReading-UnknownKeys
-        title: >-
-          The repository shall rely on YamlDotNet to ignore the keys of YAML text that the typed objects do not have.
+      - id: Quality-DocumentationGeneration-Diagrams
+        title: The repository shall rely on CanvasNet to render the diagrams and images of its documentation.
         tags: [quality]
         justification: |
-          The configuration file of a repository has many more keys than the review-sets that ReviewCenter reads, and
-          it must still be read. This grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as disconnected from tool functionality.
+          Every document definition runs the CanvasNet Pandoc filter, and the README hero image is drawn and checked
+          with CanvasNet. This grouping requirement links those OTS requirements to the quality root so they
+          participate in orphan detection without being falsely reported as disconnected from tool functionality.
         children:
-          - ReviewCenter-OTS-YamlDotNet-Parse-UnknownKeys
+          - ReviewCenter-OTS-CanvasNet-PandocFilter
+          - ReviewCenter-OTS-CanvasNet-Render
 
-      - id: Quality-ConfigurationReading-Alias
-        title: >-
-          The repository shall rely on YamlDotNet to report an alias as an event that the tool can refuse before any
-          object is built.
+      - id: Quality-Linting
+        title: The repository shall lint its YAML, Markdown, and spelling on every CI run.
         tags: [quality]
         justification: |
-          A file that expands an alias into a large structure must be refused before it uses the memory of the
-          service, which depends on the alias event that YamlDotNet reports. This grouping requirement links that OTS
-          requirement to the quality root so it participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
+          Well-formed YAML, consistent Markdown, and correct spelling keep the configuration and the compliance
+          documents trustworthy. CI only lints and fails on findings; the auto-fixers run locally through fix.ps1.
+          This grouping requirement links the OTS requirements of the lint and auto-fix tools to the quality root so
+          they participate in orphan detection without being falsely reported as disconnected from tool
+          functionality.
         children:
-          - ReviewCenter-OTS-YamlDotNet-Parse-Alias
-
-      - id: Quality-ConfigurationReading-ErrorPosition
-        title: >-
-          The repository shall rely on YamlDotNet to report invalid YAML as an error that names the line and the
-          column.
-        tags: [quality]
-        justification: |
-          The operator who wrote an invalid configuration file needs to know where to look, which depends on the
-          position that YamlDotNet reports with the error. This grouping requirement links that OTS requirement to
-          the quality root so it participates in orphan detection without being falsely reported as disconnected from
-          tool functionality.
-        children:
-          - ReviewCenter-OTS-YamlDotNet-Parse-ErrorPosition
+          - ReviewCenter-OTS-YamlLint-Lint
+          - ReviewCenter-OTS-YamlLint-Fix
+          - ReviewCenter-OTS-LintMark-Lint
+          - ReviewCenter-OTS-LintMark-Fix
+          - ReviewCenter-OTS-TextLint-SpellCheck

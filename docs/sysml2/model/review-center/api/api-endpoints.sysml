@@ -12,4 +12,7 @@ package ReviewCenter_ApiEndpoints {
             requirementFiles = ("docs/reqstream/review-center/api/api-endpoints.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency ApiEndpoints to OtsDependencies::AspNetCore;
 }

@@ -46,6 +46,9 @@ N/A - standard test environment.
 - A secret that is set inline and in a file is refused with a message that names both settings
   (`SecretSource-Conflict`).
 - None of these refusals puts the secret or the contents of a file in its message (`SecretSource-NoDisclosure`).
+- An output file can be written below folders that did not exist once `PathHelpers.CreateParentDirectory` has created
+  them (`OutputFolder`), and a folder whose name is taken by a file is reported with an `IOException`
+  (`OutputFolder-Blocked`).
 
 ### Test Scenarios
 
@@ -166,3 +169,13 @@ whose message names both settings. This scenario is tested by
 **UtilitiesSubsystem_SecretSourceWorkflow_BothSet_RefusalHasNoSecret**: The same two sources are given;
 `SecretSource.Resolve` throws `InvalidOperationException` whose message contains neither the inline secret nor the
 contents of the file. This scenario is tested by `UtilitiesSubsystem_SecretSourceWorkflow_BothSet_RefusalHasNoSecret`.
+
+**UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile**: An output file path below two folders
+that do not exist is built with `SafePathCombine`, its folders are created with `PathHelpers.CreateParentDirectory`,
+and the file is written; the file can be read back from the new folder. This scenario is tested by
+`UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile`.
+
+**UtilitiesSubsystem_OutputFileWorkflow_FolderIsFile_ThrowsIOException**: An output file path is built with
+`SafePathCombine` whose folder name is taken by an existing file; `PathHelpers.CreateParentDirectory` throws an
+`IOException` and the existing file is unchanged. This scenario is tested by
+`UtilitiesSubsystem_OutputFileWorkflow_FolderIsFile_ThrowsIOException`.

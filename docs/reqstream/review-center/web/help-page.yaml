@@ -19,6 +19,8 @@ sections:
           link to the page of the topic.
         justification: |
           A user who needs help must be able to see what is covered and to choose a topic without guessing an address.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - HelpPage_Render_ListsEveryTopicWithItsPageLink
 
@@ -38,6 +40,8 @@ sections:
         justification: |
           Each task of a review is explained on a page of its own, so that a user can find it from the index and
           share its address. A listed topic without a page would lead to an error.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Components
         tests:
           - HelpTopicPages_Render_EveryTopicHasAPageWithValidNavigation
 

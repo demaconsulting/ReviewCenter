@@ -143,6 +143,8 @@ flowchart TD
     ValidationChecks --> ServerHost
     ValidationChecks --> TotpAlgorithm
     TemporaryDirectory --> PathHelpers
+    Context --> PathHelpers
+    Validation --> PathHelpers
     Context --> UserService
     ServerHost --> Context
     ServerHost --> App
@@ -384,6 +386,8 @@ returns the exit code from `Context`.
 `Validation` lists and runs the `ValidationChecks`, which call the production services (git, the review workflow,
 the fingerprint, the audit chain, the attestation signer and the web host through `ServerHost`) over temporary
 data, and each check keeps its files in a `TemporaryDirectory`, which uses `PathHelpers` to construct safe paths.
+`Context` and `Validation` both use `PathHelpers` to create the folder of an output file (the log file and the
+results file) before writing it.
 
 `ServerHost` builds and runs the ASP.NET Core web application: it reads the listen URL and
 the silent option from `Context`, configures structured logging, registers the sign-in of the `Identity` subsystem,
@@ -639,7 +643,14 @@ archiving of the trail (an export is available, see the AuditService unit).
   `--silent`, `--validate`, `--results <file>`, `--result <file>` (legacy alias for
   `--results`), `--depth <n>`, `--log <file>`, and `--urls <url>`. Returns exit code 0 for
   success and 1 for failures.
-- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr.
+- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr. An option that takes a value
+  does not accept another option of the tool as that value (`--log --silent` is a missing-value error, not a log file
+  named `--silent`).
+  *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be opened, are found while
+  the `Context` is being created, before `--silent` and `--log` take effect, so they are always printed to stderr
+  and never logged. Every error found after that is reported through `Context.WriteError`: `--silent` hides it from
+  the console, `--log` records it, and the exit code is 1 either way. An expected failure that escapes to
+  `Program.Main` is printed to stderr as `Error: {message}` like an argument error.
   `--urls` is only valid together with `serve`, and its value must be an absolute http or
   https URL. `--username`, `--display-name`, and `--system-admin` are only valid together with `user add`, which
   requires `--username` and `--display-name`; the user is an ordinary user unless `--system-admin` is given (the first
@@ -839,8 +850,9 @@ is running.
 
 - *Type*: Standard I/O.
 - *Role*: Provider.
-- *Contract*: Writes error messages in red when a failure occurs. Suppressed when `--silent`
-  is active but the exit code is still set to 1.
+- *Contract*: Writes error messages in red when a failure occurs. Errors reported through the
+  context are suppressed when `--silent` is active, but the exit code is still set to 1;
+  argument errors are always written (see *Error reporting* under Command-Line Interface).
 - *Constraints*: Color output requires a terminal that supports `ConsoleColor`.
 
 **Log File**: Optional persistent output file.
@@ -848,9 +860,10 @@ is running.
 - *Type*: File.
 - *Role*: Provider.
 - *Contract*: When `--log <file>` is supplied, all `Context.WriteLine` and `Context.WriteError`
-  output is written to the file regardless of `--silent`. The file is truncated at open.
-- *Constraints*: The path must be writable; failure to open the file raises an
-  `InvalidOperationException` and causes exit code 1.
+  output is written to the file regardless of `--silent`. The file is truncated at open, and its
+  folder is created when it does not exist.
+- *Constraints*: The path must be writable; failure to create the folder or open the file raises
+  an `InvalidOperationException` and causes exit code 1.
 
 **Results File**: Optional self-validation results file.
 
@@ -858,15 +871,19 @@ is running.
 - *Role*: Provider.
 - *Contract*: When `--results <file>` is supplied alongside `--validate`, self-validation results
   are serialized to the file. Extension `.trx` selects MSTest TRX format; `.xml` selects JUnit
-  XML format.
+  XML format. The folder of the file is created when it does not exist.
 - *Constraints*: Any other extension causes an error message and exit code 1; no file is written.
+  A folder that cannot be created, or a file that cannot be written, is reported through
+  `Context.WriteError` and causes exit code 1.
 
 ## Dependencies
 
-- **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for
-  accumulating self-validation results.
-- **DemaConsulting.TestResults.IO**: provides `TrxSerializer` and `JUnitSerializer` for writing
-  results files.
+This section lists the runtime OTS items of the system; the OTS tools that build, test, and document it are shown in
+the toolchain of the OTS chapter.
+
+- **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for accumulating
+  self-validation results, and `TrxSerializer` and `JUnitSerializer` (`DemaConsulting.TestResults.IO`) for writing
+  results files; see the TestResults integration design in the OTS chapter.
 - **Microsoft.EntityFrameworkCore.Sqlite**: the object-relational mapper and SQLite provider used by the
   `Storage` subsystem; see the Entity Framework Core integration design in the OTS chapter.
 - **ASP.NET Core shared framework**: provides the Kestrel web server, endpoint routing,
@@ -888,8 +905,10 @@ is running.
 - **MailKit** (with MimeKit): sends e-mail through an SMTP server and builds the MIME messages; it is used only by
   `SmtpNotificationSender` (and `FileNotificationSender`, which reuses the message building) in the `Messaging`
   subsystem, so `Core` stays free of libraries; see the MailKit integration design in the OTS chapter.
-- **OpenIddict** (test only): provides a fake identity provider for the tests of the sign-in with a provider; it is
-  not part of the shipped product.
+- **YamlDotNet**: reads the review-sets of the ReviewMark configuration file of a repository; it is used only by
+  `ReviewSetParser` in the `ContentSources` subsystem; see the YamlDotNet integration design in the OTS chapter.
+- **git** (runtime prerequisite, not shipped): the program that `GitRunner` in the `ContentSources` subsystem runs
+  as a child process to read repositories; see the git integration design in the OTS chapter.
 
 ## Risk Control Measures
 
@@ -911,7 +930,10 @@ N/A - not a safety-classified software item.
        server stops (see below).
      - `user add` verb → `UserCommand.Run(context)`, which creates the user (see below).
      - No flags → `RunToolLogic(context)`.
-4. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise).
+4. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise). An
+   expected failure that escapes to `Program.Main` (an argument, operation, file-system, bad-data, JSON, or HTTP
+   exception; see `Program.IsExpectedError`) is written to stderr as `Error: {message}` and causes exit code 1; any
+   other exception is written as `Unexpected error: {message}` and re-thrown.
 
 For the `serve` verb, `ServerHost` builds the web application from the `Context` (listen URL and
 silent option), registers the database, the Core services, and the sign-in, creates the database, starts the
@@ -1021,3 +1043,6 @@ result or the reason of a failure is reported through `Context`.
   close any open log file handle.
 - Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
   before file-system use.
+- Output folders: every output file path of the command-line interface (the log file and the results file) is passed
+  to `PathHelpers.CreateParentDirectory` before the file is written, so a missing folder is created the same way for
+  every output.

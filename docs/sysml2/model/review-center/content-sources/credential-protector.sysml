@@ -12,4 +12,7 @@ package ReviewCenter_CredentialProtector {
             requirementFiles = ("docs/reqstream/review-center/content-sources/credential-protector.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency CredentialProtector to OtsDependencies::AspNetCore;
 }

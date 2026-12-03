@@ -9182,6 +9182,19 @@ sections:
         tests:
           - ReviewCenter_LogFlag_Provided_WritesOutputToFile
 
+      - id: ReviewCenter-System-CommandLine-LogFolder
+        title: >-
+          The tool shall create the missing folder of the log file before it writes the log.
+        tags: [system]
+        justification: |
+          Pipelines direct logs into a folder that a later step collects, such as `artifacts/logs`; creating the folder
+          is the conventional behavior of command-line tools, and failing there would lose the record of the run.
+        children:
+          - ReviewCenter-Cli-Log-MissingFolder
+          - ReviewCenter-Utilities-OutputFolder
+        tests:
+          - ReviewCenter_LogFlag_MissingFolder_CreatesLogFile
+
       - id: ReviewCenter-System-CommandLine-LogFileFails
         title: >-
           The tool shall report an error and return a non-zero exit code when the log file cannot be opened.
@@ -9190,6 +9203,9 @@ sections:
           A run that was asked to keep a record must not carry on without one.
         children:
           - ReviewCenter-Cli-Log-OpenFailure
+          - ReviewCenter-Utilities-OutputFolder-Blocked
+        tests:
+          - ReviewCenter_LogFlag_FolderCannotBeCreated_ReportsError
 
       - id: ReviewCenter-System-CommandLine-InvalidArgument
         title: >-
@@ -9207,6 +9223,31 @@ sections:
         tests:
           - ReviewCenter_UnknownArgument_Provided_ReturnsError
 
+      - id: ReviewCenter-System-CommandLine-OptionAsValue
+        title: >-
+          The tool shall report a missing option value, instead of taking the option as the value, when another option
+          of the tool follows an option that needs a value.
+        tags: [system]
+        justification: |
+          Taking an option as a value would drop that option without a word: `--log --silent` would write a log file
+          named `--silent` and run without the silent mode that the operator asked for.
+        children:
+          - ReviewCenter-Cli-InvalidArgs-OptionAsValue
+        tests:
+          - ReviewCenter_LogFlag_FollowedByOption_ReportsMissingValue
+
+      - id: ReviewCenter-System-CommandLine-PlainErrorMessage
+        title: >-
+          The tool shall write an argument error as `Error: ` followed by the message, with no parameter-name suffix.
+        tags: [system]
+        justification: |
+          The operator reads the message to correct the command line, so it must not end in text such as
+          `(Parameter 'args')` that names an internal variable of the program.
+        children:
+          - ReviewCenter-Cli-InvalidArgs-PlainMessage
+        tests:
+          - ReviewCenter_LogFlag_FollowedByOption_ReportsMissingValue
+
       - id: ReviewCenter-System-CommandLine-FailureExitCode
         title: >-
           The tool shall return a non-zero exit code on failure, including for an unrecognized argument.
@@ -9218,6 +9259,21 @@ sections:
           - ReviewCenter-Cli-ExitCode
         tests:
           - ReviewCenter_UnknownArgument_Provided_ReturnsError
+
+      - id: ReviewCenter-System-CommandLine-ExpectedErrors
+        title: >-
+          The tool shall report an expected failure that reaches its entry point, such as a log file that cannot be
+          created, as one `Error:` line with exit code 1 instead of crashing.
+        tags: [system]
+        justification: |
+          A one-line message that names the problem lets the operator correct the input, and exit code 1 lets a
+          pipeline detect the failure; a stack trace or a runtime crash code hides the cause and looks like a defect.
+        children:
+          - ReviewCenter-Program-ExpectedErrors
+          - ReviewCenter-Program-ExpectedErrors-Classification
+          - ReviewCenter-Program-ExpectedErrors-Unexpected
+        tests:
+          - ReviewCenter_LogFlag_FolderCannotBeCreated_ReportsError
 
       - id: ReviewCenter-System-CommandLine-SuccessExitCode
         title: >-
@@ -9295,6 +9351,44 @@ sections:
         tests:
           - ReviewCenter_ValidateWithXmlResults_Requested_GeneratesJUnitFile
           - SelfTestSubsystem_ValidationWorkflow_WithTrxFile_GeneratesResults
+
+      - id: ReviewCenter-System-Qualification-ResultsFolder
+        title: >-
+          The tool shall create the missing folder of the qualification results file before it writes the file.
+        tags: [system]
+        justification: |
+          Quality systems and pipelines collect the results file from a folder of their choice, which may not exist
+          yet; the qualification evidence must not be lost because of that.
+        children:
+          - ReviewCenter-SelfTest-ResultsFolder
+          - ReviewCenter-Utilities-OutputFolder
+        tests:
+          - ReviewCenter_ValidateWithXmlResults_MissingFolder_CreatesResultsFolder
+
+      - id: ReviewCenter-System-Qualification-ResultsWriteFails
+        title: >-
+          The tool shall report an error when the qualification results file or its folder cannot be written.
+        tags: [system]
+        justification: |
+          Evidence that was asked for but not written must be reported, so that nobody files a run as qualified
+          without its results file.
+        children:
+          - ReviewCenter-SelfTest-ResultsWriteFailure
+          - ReviewCenter-Utilities-OutputFolder-Blocked
+        tests:
+          - ReviewCenter_ResultsFlag_FolderCannotBeCreated_ReportsError
+
+      - id: ReviewCenter-System-Qualification-ResultsWriteFails-ExitCode
+        title: >-
+          The tool shall return exit code 1 when the qualification results file or its folder cannot be written.
+        tags: [system]
+        justification: |
+          A pipeline decides on the exit code, so a qualification run whose evidence could not be written must not
+          look like a success.
+        children:
+          - ReviewCenter-SelfTest-ResultsWriteFailure-ExitCode
+        tests:
+          - ReviewCenter_ResultsFlag_FolderCannotBeCreated_ReportsError
 
       - id: ReviewCenter-System-Qualification-ResultAlias
         title: >-

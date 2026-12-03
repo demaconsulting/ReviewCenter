@@ -15,6 +15,8 @@ sections:
         justification: |
           A script that files and follows reviews needs to find the project it works on, and a stable JSON shape
           lets it read the answer without scraping a page.
+        children:
+          - ReviewCenter-OTS-AspNetCore-Host
         tests:
           - ApiEndpoints_ListProjects_Token_ReturnsProjects
 

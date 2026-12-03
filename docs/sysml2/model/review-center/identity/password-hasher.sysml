@@ -12,4 +12,7 @@ package ReviewCenter_PasswordHasher {
             requirementFiles = ("docs/reqstream/review-center/identity/password-hasher.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core
+    dependency PasswordHasher to OtsDependencies::AspNetCore;
 }

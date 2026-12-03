@@ -53,6 +53,8 @@ sections:
         justification: |
           The inbox shows what is new since the last visit, so the newest comment and the seen time must be kept for
           each user and review.
+        children:
+          - ReviewCenter-OTS-EfCore-Mapping
         tests:
           - InboxStore_MarkSeenAsync_InsertsThenUpdatesAndNeverMovesBackwards
 

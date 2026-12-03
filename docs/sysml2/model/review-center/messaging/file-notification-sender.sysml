@@ -12,4 +12,8 @@ package ReviewCenter_FileNotificationSender {
             requirementFiles = ("docs/reqstream/review-center/messaging/file-notification-sender.yaml");
         }
     }
+
+    // Runtime OTS its sources use: ASP.NET Core, MailKit
+    dependency FileNotificationSender to OtsDependencies::AspNetCore;
+    dependency FileNotificationSender to OtsDependencies::MailKit;
 }
