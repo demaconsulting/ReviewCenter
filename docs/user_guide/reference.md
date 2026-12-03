@@ -104,11 +104,11 @@ Example validation report:
 | :------------- | :------------------------------------------------- |
 | Tool Version   | 0.0.0                                              |
 | Machine Name   | BUILD-SERVER                                       |
-| OS Version     | Ubuntu 0.0.0 LTS                                   |
-| DotNet Runtime | .NET 0.0.0                                         |
+| OS Version     | Ubuntu LTS                                         |
+| DotNet Runtime | .NET                                               |
 | Time Stamp     | 2024-01-15 10:30:00 UTC                            |
 
-✓ ReviewCenter_GitAvailable - Passed (432 ms): git version 0.0.0 (minimum 0.0.0)
+✓ ReviewCenter_GitAvailable - Passed (432 ms): git version … (minimum …)
 ✓ ReviewCenter_GitRoundTrip - Passed (4363 ms): 2 commits, 2 changes, file read back unchanged
 ✓ ReviewCenter_ReviewWorkflow - Passed (8128 ms): embedded SQLite; author answer refused; reviewer without a slot
     refused; review answered and signed by a separate reviewer in the one slot; author signature refused;
