@@ -428,7 +428,9 @@ public class ProgramTests
     [Fact]
     public async Task Program_Run_WithServeVerb_StartsServerAndStopsOnCancellation()
     {
-        // Arrange: serve on a free loopback port, silent so no console noise
+        // Arrange: wait for the shared hermetic validation run first, because this server creates the database that
+        // the test process configures and that run proves it does not create; serve on a free loopback port, silent
+        _ = RealValidationRun.Result;
         var url = $"http://127.0.0.1:{ServerProcess.GetFreePort()}";
         using var context = Context.Create(["serve", "--urls", url, "--silent"]);
         using var cts = new CancellationTokenSource();
@@ -472,7 +474,9 @@ public class ProgramTests
     [Fact]
     public void Program_Run_WithServeVerb_PortInUse_ReportsError()
     {
-        // Arrange: occupy a port so the server cannot bind it
+        // Arrange: wait for the shared hermetic validation run first (see the test above); occupy a port so the server
+        // cannot bind it
+        _ = RealValidationRun.Result;
         using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
         listener.Start();
         try
