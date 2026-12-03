@@ -3,7 +3,8 @@
 #
 # The PathHelpers class provides safe path-combination utilities that protect
 # against path-traversal attacks by rejecting relative paths containing ".."
-# or absolute paths when a relative path is expected.
+# or absolute paths when a relative path is expected, and creates the missing
+# folder of an output file before the file is written.
 #
 # Every requirement states one criterion. The first criterion keeps the original id; the further criteria are named
 # <original id>-<Aspect>.
@@ -81,3 +82,48 @@ sections:
         tests:
           - PathHelpers_SafePathCombine_NullBasePath_ThrowsArgumentNullException
           - PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException
+
+      - id: ReviewCenter-PathHelpers-OutputFolder
+        title: >-
+          The PathHelpers class shall create every missing folder of an output file path without creating the file.
+        justification: |
+          Writing an output file into a folder that does not exist yet must work, and the file itself is left for the
+          caller to write.
+        tests:
+          - PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder
+
+      - id: ReviewCenter-PathHelpers-OutputFolder-Existing
+        title: >-
+          The PathHelpers class shall leave an existing folder of an output file path and its contents unchanged.
+        justification: |
+          Output is commonly written into a folder that already holds other files, which must not be disturbed.
+        tests:
+          - PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents
+
+      - id: ReviewCenter-PathHelpers-OutputFolder-BareName
+        title: >-
+          The PathHelpers class shall accept a bare output file name, whose folder is the current folder.
+        justification: |
+          `--log output.log` names a file in the current folder, which always exists, so it must not be an error.
+        tests:
+          - PathHelpers_CreateParentDirectory_BareFileName_CreatesNothing
+
+      - id: ReviewCenter-PathHelpers-OutputFolder-Blocked
+        title: >-
+          The PathHelpers class shall throw an IOException when a folder of an output file path cannot be created
+          because a file has its name.
+        justification: |
+          A folder that cannot be created must surface as an exception that the caller reports as an error, instead
+          of failing later with a less clear message.
+        tests:
+          - PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException
+
+      - id: ReviewCenter-PathHelpers-OutputFolder-InvalidArgument
+        title: >-
+          The PathHelpers class shall reject a null, empty, or blank output file path.
+        justification: |
+          Such a path names no file, so there is no folder to create; failing at once keeps it from being treated as
+          the current folder.
+        tests:
+          - PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException
+          - PathHelpers_CreateParentDirectory_BlankPath_ThrowsArgumentException

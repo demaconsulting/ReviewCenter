@@ -249,6 +249,118 @@ public partial class IntegrationTests
     }
 
     /// <summary>
+    ///     Test that an option of the tool given as the --log value is a missing-value error, not a file name.
+    /// </summary>
+    [Fact]
+    public void ReviewCenter_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Arrange: an empty working folder, so a stray file named '--silent' would be visible
+        using var work = new TemporaryDirectory();
+
+        // Act: run the tool with another option where the log file name belongs
+        var exitCode = Runner.RunInFolder(
+            out var output,
+            work.DirectoryPath,
+            new Dictionary<string, string>(),
+            "dotnet",
+            _dllPath,
+            "--log",
+            "--silent");
+
+        // Assert: exit code 1, exactly the missing-value message without a parameter-name suffix, and no file
+        Assert.Equal(1, exitCode);
+        Assert.Equal("Error: --log requires a filename argument", output.Trim());
+        Assert.Empty(Directory.GetFileSystemEntries(work.DirectoryPath));
+    }
+
+    /// <summary>
+    ///     Test that --log writes into a folder that does not exist yet, creating it.
+    /// </summary>
+    [Fact]
+    public void ReviewCenter_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log path below folders that do not exist
+        using var work = new TemporaryDirectory();
+        var logFile = Path.Combine(work.DirectoryPath, "artifacts", "logs", "reviewcenter.log");
+
+        // Act: run the tool with the log file in the missing folder
+        var exitCode = Runner.Run(
+            out _,
+            "dotnet",
+            _dllPath,
+            "--version",
+            "--log",
+            logFile);
+
+        // Assert: success, and the log was written into the new folder
+        Assert.Equal(0, exitCode);
+        Assert.Matches(@"\d+\.\d+\.\d+", File.ReadAllText(logFile));
+    }
+
+    /// <summary>
+    ///     Test that a log folder that cannot be created is reported as one error line with exit code 1.
+    /// </summary>
+    [Fact]
+    public void ReviewCenter_LogFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file that stands where the folder of the log file must be
+        using var work = new TemporaryDirectory();
+        var blockingFile = Path.Combine(work.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act: run the tool with a log file inside the blocking file
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            _dllPath,
+            "--version",
+            "--log",
+            Path.Combine(blockingFile, "reviewcenter.log"));
+
+        // Assert: a single error line and exit code 1, not a crash
+        Assert.Equal(1, exitCode);
+        Assert.StartsWith("Error: Failed to open log file", output.Trim());
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    ///     Test that the qualification writes its results file into a folder that does not exist yet, creating it.
+    /// </summary>
+    [Fact]
+    public void ReviewCenter_ValidateWithXmlResults_MissingFolder_CreatesResultsFolder()
+    {
+        // Arrange: the shared real process run, whose results file was below a folder that did not exist
+
+        // Act: read the outcome of the process run
+        var run = RealValidationRun.Process;
+
+        // Assert: success, the folder was created and the JUnit file was written into it
+        Assert.Equal(0, run.ExitCode);
+        Assert.True(run.ResultsFolderCreated, "The folder of the results file should have been created");
+        Assert.Contains("<testsuites", run.ResultsContent);
+    }
+
+    /// <summary>
+    ///     Test that a results file whose folder is an existing file is reported as an error with exit code 1 after
+    ///     the qualification ran.
+    /// </summary>
+    [Fact]
+    public void ReviewCenter_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: the shared real run through Program.Run whose results file was below an existing file
+
+        // Act: read the outcome of the run
+        var run = RealValidationRun.BlockedResults;
+
+        // Assert: the checks ran, the write failure is reported once without a second 'Error:' prefix, exit code 1
+        Assert.Equal(1, run.ExitCode);
+        Assert.Contains("Total Tests: 10", run.Log);
+        Assert.Contains("Failed: 0", run.Log);
+        Assert.Contains("Failed to write results file:", run.Log);
+        Assert.DoesNotContain("Error:", run.Log);
+    }
+
+    /// <summary>
     ///     Test that validate with depth flag outputs headings at the specified depth.
     /// </summary>
     [Fact]

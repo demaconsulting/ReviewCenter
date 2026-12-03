@@ -27,6 +27,15 @@ sections:
         tests:
           - Validation_Run_WithSilentContext_ExitCodeIsZero
 
+      - id: ReviewCenter-Validation-Run-InformationTable
+        title: >-
+          The Validation class shall print the information table of the report with every line of the same width.
+        justification: |
+          The report is filed as qualification evidence and read as plain text, where a row that is wider than the
+          others breaks the table; the widest value widens the whole column instead.
+        tests:
+          - Validation_Run_InformationTable_AllRowsHaveSameWidth
+
       - id: ReviewCenter-Validation-Run-InputValidation
         title: >-
           The Validation class shall refuse a run without a context or without a list of checks with an
@@ -290,3 +299,30 @@ sections:
           A pipeline decides on the exit code, so a results file that cannot be written must not look like a success.
         tests:
           - Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile
+
+      - id: ReviewCenter-Validation-ResultsFolder
+        title: >-
+          The Validation class shall create the missing folder of the results file before it writes the file.
+        justification: |
+          Pipelines direct the results file into a folder that a later step collects, which may not exist yet; failing
+          there would lose the qualification evidence of the run.
+        tests:
+          - Validation_Run_WithResultsFileInMissingFolder_WritesFile
+
+      - id: ReviewCenter-Validation-ResultsWriteFailure
+        title: >-
+          The Validation class shall report an error when the results file or its folder cannot be written.
+        justification: |
+          Evidence that was asked for but not written must be reported, so that nobody relies on a results file that
+          does not exist.
+        tests:
+          - Validation_Run_WithResultsFolderBlockedByFile_ReportsError
+
+      - id: ReviewCenter-Validation-ResultsWriteFailure-ExitCode
+        title: >-
+          The Validation class shall set exit code 1 when the results file or its folder cannot be written.
+        justification: |
+          A pipeline decides on the exit code, so a run whose evidence could not be written must not look like a
+          success.
+        tests:
+          - Validation_Run_WithResultsFolderBlockedByFile_ReportsError

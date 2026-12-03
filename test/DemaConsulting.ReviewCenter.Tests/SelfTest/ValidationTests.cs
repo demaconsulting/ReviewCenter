@@ -21,6 +21,7 @@
 using System.Text.RegularExpressions;
 using DemaConsulting.ReviewCenter.Cli;
 using DemaConsulting.ReviewCenter.SelfTest;
+using DemaConsulting.ReviewCenter.Utilities;
 
 namespace DemaConsulting.ReviewCenter.Tests;
 
@@ -207,6 +208,76 @@ public partial class ValidationTests
         Assert.Equal(string.Empty, output.Results);
         Assert.Equal(1, output.ExitCode);
         Assert.Contains("Unsupported results file format", output.Log);
+        Assert.DoesNotContain("Error:", output.Log);
+    }
+
+    /// <summary>
+    ///     Test that every line of the validation information table has the same width.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_InformationTable_AllRowsHaveSameWidth()
+    {
+        // Arrange: a passing check; the table is printed before the checks run
+        var checks = new[] { FastValidationChecks.Passing() };
+
+        // Act: run validation, which writes the information table to the log
+        var output = Run(checks);
+
+        // Assert: the header, the separator and the five value rows have one width
+        var rows = output.Log
+            .Split('\n')
+            .Select(line => line.TrimEnd('\r'))
+            .Where(line => line.StartsWith('|'))
+            .ToList();
+        Assert.Equal(7, rows.Count);
+        Assert.All(rows, row => Assert.Equal(rows[0].Length, row.Length));
+        Assert.Contains(rows, row => row.StartsWith("| Time Stamp", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    ///     Test that Run writes the results file into a folder that does not exist yet.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFileInMissingFolder_WritesFile()
+    {
+        // Arrange: a TRX path below folders that do not exist
+        using var temp = new TemporaryDirectory();
+        var trxFile = Path.Combine(temp.DirectoryPath, "results", "sub", "validation.trx");
+        using var context = Context.Create(["--silent", "--results", trxFile]);
+
+        // Act: run validation with the results file in the missing folder
+        Validation.Run(context, [FastValidationChecks.Passing("ReviewCenter_Fast")]);
+
+        // Assert: the folders and the TRX file were created, and no error was reported
+        Assert.Contains("<TestRun", File.ReadAllText(trxFile));
+        Assert.Equal(0, context.ExitCode);
+    }
+
+    /// <summary>
+    ///     Test that Run reports an error and sets exit code 1 when the folder of the results file is an existing file.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFolderBlockedByFile_ReportsError()
+    {
+        // Arrange: a file that stands where the folder of the results file must be, and a log to capture errors
+        using var temp = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temp.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var logFile = Path.Combine(temp.DirectoryPath, "report.log");
+        var trxFile = Path.Combine(blockingFile, "validation.trx");
+        int exitCode;
+        using (var context = Context.Create(["--silent", "--log", logFile, "--results", trxFile]))
+        {
+            // Act: run validation with the results file below the blocking file
+            Validation.Run(context, [FastValidationChecks.Passing()]);
+            exitCode = context.ExitCode;
+        }
+
+        // Assert: exit code 1, and the error is reported once, without an 'Error:' prefix of its own
+        var log = File.ReadAllText(logFile);
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Failed to write results file:", log);
+        Assert.DoesNotContain("Error:", log);
     }
 
     /// <summary>

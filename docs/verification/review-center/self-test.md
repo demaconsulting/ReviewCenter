@@ -2,15 +2,14 @@
 
 ### Verification Approach
 
-The `SelfTest` subsystem is verified by integration tests defined in
-`SelfTestSubsystemTests.cs`. The workflows that must see the real checks read the outcome of one
-shared in-process run of the real default validation (`RealValidationRun`), which goes through
-`Program.Run` with a real `Context`, `--validate`, `--depth 3`, a TRX results file, and a log
-file; the suite pays for the real checks once there, and once more in the process-level system
-test. The workflows that only need results files (JUnit, both formats, unsupported extension)
-use `Validation.Run` with instant stand-in checks. No mocking is applied; `Context`, `Program`,
-and `PathHelpers` all execute their real implementations. Temporary directories are used for
-result file output to keep tests isolated and leave no permanent file-system side-effects.
+The `SelfTest` subsystem is verified by integration tests defined in `SelfTestSubsystemTests.cs`. The workflows that
+must see the real checks read the outcome of one shared in-process run of the real default validation
+(`RealValidationRun`), which goes through `Program.Run` with a real `Context`, `--validate`, `--depth 3`, a TRX results
+file, and a log file, both in folders that do not exist before the run; the suite pays for the real checks once there,
+and once more in the process-level system test. The workflows that only need results files (JUnit, both formats,
+unsupported extension) use `Validation.Run` with instant stand-in checks. No mocking is applied; `Context`, `Program`,
+and `PathHelpers` all execute their real implementations. Temporary directories are used for result file output to keep
+tests isolated and leave no permanent file-system side-effects.
 
 ### Test Environment
 
@@ -27,6 +26,9 @@ N/A - standard test environment. The real run needs `git` on the path, as the to
 - TRX and JUnit XML result files are generated with the correct XML root elements when valid
   file paths are supplied, and a skipped test is recorded as not executed.
 - An unsupported result file extension produces exit code 1 and no file is created.
+- The missing folders of the results file and the log file are created by the real run.
+- A results file whose folder name is taken by a file produces one `Failed to write results file:` line on stderr and
+  exit code 1.
 
 ### Test Scenarios
 
@@ -87,3 +89,13 @@ for each run. This scenario is tested by
 is created at the specified path, `context.ExitCode` is 1, and an error message identifying the
 unsupported format is written via `context.WriteError`. This scenario is tested by
 `SelfTestSubsystem_ValidationWorkflow_WithUnsupportedExtension_EmitsErrorAndNoFile`.
+
+**SelfTestSubsystem_ValidationWorkflow_ResultsInMissingFolder_GeneratesResults**: The shared real run, whose TRX
+results file and log file were in folders that did not exist before the run, exits with code 0, the folders exist
+afterwards, and the TRX file contains the `<TestRun` XML element. This scenario is tested by
+`SelfTestSubsystem_ValidationWorkflow_ResultsInMissingFolder_GeneratesResults`.
+
+**SelfTestSubsystem_ValidationWorkflow_ResultsFolderBlocked_EmitsErrorWithExitCodeOne**: `Validation.Run` is called
+with a stand-in check and a context whose `ResultsFile` is below an existing file; `context.ExitCode` is 1 and
+standard error holds exactly one line, which starts with `Failed to write results file:`. This scenario is tested by
+`SelfTestSubsystem_ValidationWorkflow_ResultsFolderBlocked_EmitsErrorWithExitCodeOne`.

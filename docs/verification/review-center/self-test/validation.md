@@ -21,6 +21,7 @@ N/A - standard test environment.
 - `Validation.Run` throws `ArgumentNullException` for a null context or a null list of checks.
 - The validation summary output contains "Total Tests:", "Passed:", "Skipped:", "Failed:", and the
   total time.
+- Every line of the information table of the report has the same width.
 - `context.ExitCode` is 0 when all checks pass or are skipped.
 - A failing or throwing check is reported as failed, sets a non-zero exit code, and does not stop
   the other checks.
@@ -32,7 +33,10 @@ N/A - standard test environment.
   the deadline passes, without the runner waiting for it; a cancellation is reported as `Cancelled`,
   and a late exception of an abandoned check is observed.
 - TRX and JUnit XML result files are created with the correct XML root elements.
-- An unsupported result file extension produces no file and an error message on the context.
+- An unsupported result file extension produces no file and an error message on the context, which does not start
+  with `Error:`.
+- The missing folder of a results file is created; a results folder whose name is taken by a file produces the error
+  `Failed to write results file: ...` on the context and exit code 1.
 - `Validation.CreateChecks` lists the ten default checks (the `NotificationMail` check follows `AttestationPdf`), and
   adds the configured-database, the configured-key-ring and
   the configured-notifications checks last, in that order, thirteen in all, only for `--check-config`.
@@ -70,8 +74,23 @@ and it contains a `<testsuites` XML element. This scenario is tested by
 **Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile**: `Validation.Run` is called
 with a context whose `ResultsFile` has a `.json` extension (unsupported); no file is created,
 no exception is thrown, and an error message indicating the unsupported format is written to
-the context. This scenario is tested by
-`Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile`.
+the context; the log holds no `Error:` text, because the context adds no prefix and the message has none. This
+scenario is tested by `Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile`.
+
+**Validation_Run_InformationTable_AllRowsHaveSameWidth**: `Validation.Run` is called with a silent context and a log
+file; the information table in the log has seven lines (header, separator, and five values, including the time
+stamp), and every line has the same width. This scenario is tested by
+`Validation_Run_InformationTable_AllRowsHaveSameWidth`.
+
+**Validation_Run_WithResultsFileInMissingFolder_WritesFile**: `Validation.Run` is called with a context whose
+`ResultsFile` is a `.trx` path below two folders that do not exist; the folders are created, the file contains a
+`<TestRun` XML element, and `context.ExitCode` is 0. This scenario is tested by
+`Validation_Run_WithResultsFileInMissingFolder_WritesFile`.
+
+**Validation_Run_WithResultsFolderBlockedByFile_ReportsError**: `Validation.Run` is called with a silent context, a
+log file, and a `.trx` results path whose folder name is taken by an existing file; `context.ExitCode` is 1, the log
+contains `Failed to write results file:`, and the log holds no `Error:` text. This scenario is tested by
+`Validation_Run_WithResultsFolderBlockedByFile_ReportsError`.
 
 **Validation_Run_FailingCheck_ReportsFailureAndSetsExitCode**: One of the checks fails with a
 message; the line shows the failure and the message, the exit code is non-zero, and the other

@@ -2,8 +2,9 @@
 
 #### Verification Approach
 
-`Context` is verified with unit tests defined in `ContextTests.cs`. Because `Context` depends
-only on .NET BCL types (`Console`, `StreamWriter`), no mocking or test doubles are required.
+`Context` is verified with unit tests defined in `ContextTests.cs`. `Context` depends on .NET BCL types
+(`Console`, `StreamWriter`) and on `PathHelpers` for creating the log folder; these are used as they are, so no
+mocking or test doubles are required.
 Tests call `Context.Create` with controlled argument arrays, inspect the resulting properties
 and exit codes, and verify output written to captured streams.
 
@@ -15,7 +16,11 @@ N/A - standard test environment.
 
 - All unit tests pass with zero failures.
 - All flag properties are correctly set for each recognized argument.
-- `ArgumentException` is thrown for all unknown or malformed arguments.
+- `ArgumentException` is thrown for all unknown or malformed arguments, including an option of the tool given in place
+  of a required value (`InvalidArgs-OptionAsValue`), and its message has no parameter-name suffix
+  (`InvalidArgs-PlainMessage`); a value that starts with `-` or is a verb name is accepted (`InvalidArgs-DashValue`).
+- The folder of the log file is created when it does not exist (`LogOutput-MissingFolder`), and a folder that cannot
+  be created is reported with an `InvalidOperationException` (`LogFailure-Folder`).
 - `ExitCode` is 1 after `WriteError` is called and 0 otherwise.
 - Silent mode suppresses console output but does not affect the log file.
 - `Serve` is true only when the `serve` verb is present, and `Urls` defaults to the default
@@ -217,3 +222,38 @@ tested by `Context_Create_KeysReprotectVerb_SetsKeysReprotect`.
 **Context_Create_KeysMisuse_ThrowsArgumentException**: A theory over `keys` alone and `keys rotate`; an
 `ArgumentException` whose message names the `reprotect` action is thrown for each. This scenario is tested by
 `Context_Create_KeysMisuse_ThrowsArgumentException`.
+
+**Context_Create_UnknownArgument_MessageHasNoParameterName**: `Context.Create` is called with `["--unknown"]`; the
+`ArgumentException` message is exactly `Unsupported argument '--unknown'`, with no `(Parameter 'args')` suffix. This
+scenario is tested by `Context_Create_UnknownArgument_MessageHasNoParameterName`.
+
+**Context_Create_ArgumentError_MessageHasNoParameterName**: `Context.Create` is called with arguments that break
+each rule of the parser that is specific to this tool (`--urls` without `serve`, an `ftp` URL, `--depth 7`,
+`--check-config` without `--validate`, `--system-admin` without `user add`, `user add` without a display name,
+`user` with another action, `audit` without its action, and `keys` with another action); each
+`ArgumentException` message equals the intended text exactly, with no parameter-name suffix. This scenario is tested
+by `Context_Create_ArgumentError_MessageHasNoParameterName`.
+
+**Context_Create_OptionAsValue_ThrowsMissingValueError**: `Context.Create` is called with an option that needs a value
+(`--log`, `--results`, `--result`, `--depth`, `--urls`, `--username`, `--display-name`) followed by another
+option of the tool, for example `["--log", "--silent"]`; the option is not taken as the value, and an
+`ArgumentException` with the usual missing-value message, such as `--log requires a filename argument`, is thrown.
+This scenario is tested by `Context_Create_OptionAsValue_ThrowsMissingValueError`.
+
+**Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile**: `Context.Create` is called with
+`["--results", "-results.trx"]`; a value that starts with `-` but is not an option of the tool is accepted, and
+`ResultsFile` equals `"-results.trx"`. This scenario is tested by
+`Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`.
+
+**Context_Create_ResultsFlag_VerbNameValue_SetsResultsFile**: `Context.Create` is called with
+`["--results", "serve"]`; the verb name is taken as the file name, `ResultsFile` equals `"serve"`, and `Serve` is
+false. This scenario is tested by `Context_Create_ResultsFlag_VerbNameValue_SetsResultsFile`.
+
+**Context_Create_LogFlag_MissingFolder_CreatesLogFile**: `Context.Create` is called with a `--log` path below two
+folders that do not exist, and `WriteLine` is called; the folders are created and the log file contains the
+message. This scenario is tested by `Context_Create_LogFlag_MissingFolder_CreatesLogFile`.
+
+**Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException**: `Context.Create` is called with a `--log`
+path whose folder name is taken by an existing file; an `InvalidOperationException` whose message starts with
+`Failed to open log file` is thrown. This scenario is tested by
+`Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException`.

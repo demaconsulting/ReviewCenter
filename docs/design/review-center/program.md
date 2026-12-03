@@ -25,9 +25,26 @@ locally.
 - *Postconditions*: Exit code reflects whether any errors were reported during execution.
 
 Creates a `Context` using `Context.Create(args)`, calls `Run(context)`, and returns
-`context.ExitCode`. Catches `ArgumentException` and `InvalidOperationException` — writes
+`context.ExitCode`. Catches any exception for which `IsExpectedError` returns true — writes
 `"Error: {message}"` to stderr and returns 1. Catches any other `Exception` — writes
 `"Unexpected error: {message}"` to stderr and re-throws so the runtime can record it.
+
+**IsExpectedError**: Classifies an exception that reached `Main`.
+
+- *Parameters*: `Exception ex` — the exception; not null.
+- *Returns*: `bool` — true for `ArgumentException`, `InvalidOperationException`, `IOException`
+  (and its subclasses, such as `FileNotFoundException`), `UnauthorizedAccessException`,
+  `FormatException`, `InvalidDataException`, `System.Text.Json.JsonException`, and
+  `System.Net.Http.HttpRequestException`; false otherwise.
+- *Preconditions*: None.
+- *Postconditions*: None; the method has no side effects.
+
+The listed failures are caused by what the user supplied or by the environment the tool runs in (arguments, files,
+configuration data, remote servers), so they are reported as a plain error rather than as a defect. `JsonException`
+and `HttpRequestException` are the parser and network exceptions of this tool that can reach `Main`. YamlDotNet
+exceptions are deliberately not listed: the review-set parser already converts YAML errors into its own plain error,
+and naming them would make `Program` depend on another OTS library. The list is the single place to extend when a
+new kind of input failure can reach `Main`.
 
 **Run**: Dispatches execution based on parsed flags, with no external stop request.
 
@@ -85,10 +102,10 @@ that points the user to the `serve` verb and to the help text.
 
 ### Error Handling
 
-`Main` handles errors at two levels. Expected errors (`ArgumentException` and
-`InvalidOperationException`) are written to stderr as `"Error: {message}"` and cause exit
-code 1 without a stack trace. Unexpected errors (`Exception`) are written to stderr as
-`"Unexpected error: {message}"` and re-thrown so the runtime can record them in event logs.
+`Main` handles errors at two levels. Expected errors (those for which `IsExpectedError` returns
+true: argument, operation, file-system, bad-data, JSON, and HTTP exceptions) are written to stderr as
+`"Error: {message}"` and cause exit code 1 without a stack trace. Unexpected errors (`Exception`) are written to
+stderr as `"Unexpected error: {message}"` and re-thrown so the runtime can record them in event logs.
 `Run`, `RunWithCancellation`, `PrintBanner`, `PrintHelp`, and `RunToolLogic` do not catch
 exceptions; all errors propagate to `Main`. The exception is a web server that cannot start,
 for example because the address is in use: `ServerHost.RunAsync` reports it through

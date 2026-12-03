@@ -29,6 +29,7 @@ sections:
           - ReviewCenter-Context-ArgumentParsing-Log
           - ReviewCenter-Context-Serve-Absent
           - ReviewCenter-Context-CheckConfig-Default
+          - ReviewCenter-Context-InvalidArgs-DashValue
         tests:
           - CliSubsystem_VersionFlow_ContextAndProgram_DisplaysVersionAndExits
           - CliSubsystem_HelpFlow_ContextAndProgram_DisplaysHelpAndExits
@@ -115,6 +116,16 @@ sections:
         tests:
           - CliSubsystem_LogFlow_ContextAndProgram_WritesLogFile
 
+      - id: ReviewCenter-Cli-Log-MissingFolder
+        title: The Cli subsystem shall create the missing folder of the log file that `--log` names.
+        justification: |
+          A run that writes its log into a folder that a later pipeline step collects must not fail because the folder
+          does not exist yet.
+        children:
+          - ReviewCenter-Context-LogOutput-MissingFolder
+        tests:
+          - CliSubsystem_LogFlow_ContextAndProgram_MissingFolder_CreatesLogFile
+
       - id: ReviewCenter-Cli-Log-OpenFailure
         title: >-
           The Cli subsystem shall report an error on stderr and exit with a non-zero code when the log file that
@@ -124,6 +135,7 @@ sections:
           record must stop and say that it cannot.
         children:
           - ReviewCenter-Context-LogFailure
+          - ReviewCenter-Context-LogFailure-Folder
         tests:
           - CliSubsystem_LogFlow_ContextAndProgram_UnopenableLogFile_ReportsErrorAndExitsNonZero
 
@@ -176,6 +188,30 @@ sections:
           - ReviewCenter-Context-Urls-Missing
         tests:
           - CliSubsystem_InvalidArgs_ContextAndProgram_RejectsMissingValueAndExitsNonZero
+
+      - id: ReviewCenter-Cli-InvalidArgs-OptionAsValue
+        title: >-
+          The Cli subsystem shall reject an option that needs a value with the missing-value error when another option
+          of the tool stands in place of the value.
+        justification: |
+          An option taken as a value would be lost, so `--log --silent` would create a file named `--silent` and run
+          without the silent mode that the operator asked for.
+        children:
+          - ReviewCenter-Context-InvalidArgs-OptionAsValue
+        tests:
+          - CliSubsystem_InvalidArgs_ContextAndProgram_RejectsOptionAsValueAndExitsNonZero
+
+      - id: ReviewCenter-Cli-InvalidArgs-PlainMessage
+        title: >-
+          The Cli subsystem shall write an argument error to stderr as `Error: ` followed by the message, with no
+          parameter-name suffix.
+        justification: |
+          The operator reads the message to correct the command line, so it must name what was typed and nothing
+          internal to the program.
+        children:
+          - ReviewCenter-Context-InvalidArgs-PlainMessage
+        tests:
+          - CliSubsystem_InvalidArgs_ContextAndProgram_RejectsOptionAsValueAndExitsNonZero
 
       - id: ReviewCenter-Cli-ExitCode
         title: The Cli subsystem shall return a non-zero exit code on failure.

@@ -20,8 +20,11 @@ N/A - standard test environment.
   and `Program.Run`.
 - Invalid arguments produce exit code 1 and an error message, for an unknown argument, for a malformed value, and for
   an option whose value is missing.
+- An option of the tool given in place of a required value is rejected with exit code 1 and exactly the missing-value
+  error on stderr, with no parameter-name suffix.
 - Log files and results files are created at the specified paths when the corresponding flags
-  are used, and a log file that cannot be opened produces exit code 1 and an error message.
+  are used, the missing folder of a log file is created, and a log file that cannot be opened produces exit code 1
+  and an error message.
 - The `serve` verb and the `--urls` option flow from `Context.Create` through `Program.Run` to a
   server that answers on the requested address, and `--urls` without `serve` is rejected.
 - The `user add` verb and its options flow from `Context.Create` into the `Context`, the help text documents them
@@ -73,6 +76,16 @@ specified path and exit code is 0. This scenario is tested by
 **CliSubsystem_LogFlow_ContextAndProgram_WritesLogFile**: Arguments `["--log", "<tmp>.log"]` are
 passed; a log file is created at the specified path and exit code is 0. This scenario is tested
 by `CliSubsystem_LogFlow_ContextAndProgram_WritesLogFile`.
+
+**CliSubsystem_LogFlow_ContextAndProgram_MissingFolder_CreatesLogFile**: Arguments
+`["--version", "--silent", "--log", "<tmp>/logs/run/reviewcenter.log"]` are passed to `Program.Main`, where the two
+folders do not exist; exit code is 0 and the log file in the new folders contains the version. This scenario is
+tested by `CliSubsystem_LogFlow_ContextAndProgram_MissingFolder_CreatesLogFile`.
+
+**CliSubsystem_InvalidArgs_ContextAndProgram_RejectsOptionAsValueAndExitsNonZero**: Arguments `["--log", "--silent"]`
+and `["serve", "--urls", "--silent"]` are passed to `Program.Main`; exit code is 1 and standard error is exactly the
+missing-value line, such as `Error: --log requires a filename argument`, with no parameter-name suffix. This scenario
+is tested by `CliSubsystem_InvalidArgs_ContextAndProgram_RejectsOptionAsValueAndExitsNonZero`.
 
 **CliSubsystem_InvalidArgs_ContextAndProgram_RejectsUnknownArgumentsAndExitsNonZero**: Arguments
 `["--unknown-flag"]` are passed directly to `Program.Main`; exit code is 1 and standard error

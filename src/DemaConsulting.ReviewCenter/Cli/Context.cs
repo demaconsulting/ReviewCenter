@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.ReviewCenter.Core;
+using DemaConsulting.ReviewCenter.Utilities;
 
 namespace DemaConsulting.ReviewCenter.Cli;
 
@@ -192,17 +193,27 @@ internal sealed class Context : IDisposable
     ///     Opens the log file for writing
     /// </summary>
     /// <param name="logFile">Log file path</param>
+    /// <remarks>
+    ///     The folder of the log file is created when it does not exist.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the file cannot be opened.
+    /// </exception>
     private void OpenLogFile(string logFile)
     {
         try
         {
+            // Create the folder of the log file when it does not exist
+            PathHelpers.CreateParentDirectory(logFile);
+
             // Open with AutoFlush enabled so log entries are immediately written to disk
             // even if the application terminates unexpectedly before Dispose is called
             _logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };
         }
         // Generic catch is justified here to wrap any file system exception with context.
-        // Expected exceptions include IOException, UnauthorizedAccessException, ArgumentException,
-        // NotSupportedException, and other file system-related exceptions.
+        // Expected exceptions include IOException (for example a file that has the name of the folder),
+        // UnauthorizedAccessException, ArgumentException (a malformed path), NotSupportedException,
+        // and other file system-related exceptions.
         catch (Exception ex)
         {
             throw new InvalidOperationException($"Failed to open log file '{logFile}': {ex.Message}", ex);
@@ -214,6 +225,32 @@ internal sealed class Context : IDisposable
     /// </summary>
     private sealed class ArgumentParser
     {
+        /// <summary>
+        ///     Every option name the parser accepts; keep in step with <see cref="ParseArgument"/>.
+        /// </summary>
+        /// <remarks>
+        ///     An option that takes a value must not swallow another option of the tool as that value
+        ///     (for example <c>--log --silent</c>), so the next token is checked against this exact list.
+        ///     Other values that start with <c>-</c> are still accepted. The verbs (<c>serve</c>, <c>user</c>,
+        ///     <c>audit</c>, <c>keys</c>) are deliberately not listed: they do not start with <c>-</c>, so a
+        ///     value such as <c>--log serve</c> is a valid file name.
+        /// </remarks>
+        private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+        {
+            "-v", "--version",
+            "-?", "-h", "--help",
+            "--silent",
+            "--validate",
+            "--check-config",
+            "--log",
+            "--results", "--result",
+            "--depth",
+            "--urls",
+            "--username",
+            "--display-name",
+            "--system-admin"
+        };
+
         /// <summary>
         ///     Gets a value indicating whether the version flag was specified.
         /// </summary>
@@ -319,26 +356,26 @@ internal sealed class Context : IDisposable
             // hide a likely typo (a forgotten verb) from the operator
             if (Urls != null && !Serve)
             {
-                throw new ArgumentException("--urls requires the serve verb", nameof(args));
+                throw new ArgumentException("--urls requires the serve verb");
             }
 
             // --check-config adds a check to the self-validation run, so without --validate it would do
             // nothing; reject it for the same typo-protection reason
             if (CheckConfig && !Validate)
             {
-                throw new ArgumentException("--check-config requires --validate", nameof(args));
+                throw new ArgumentException("--check-config requires --validate");
             }
 
             // The user options belong to 'user add' for the same reason, and 'user add' cannot work without
             // the two names that identify the account
             if (!UserAdd && (Username != null || DisplayName != null || SystemAdmin))
             {
-                throw new ArgumentException("--username, --display-name and --system-admin require the user add verb", nameof(args));
+                throw new ArgumentException("--username, --display-name and --system-admin require the user add verb");
             }
 
             if (UserAdd && (Username == null || DisplayName == null))
             {
-                throw new ArgumentException("user add requires --username and --display-name", nameof(args));
+                throw new ArgumentException("user add requires --username and --display-name");
             }
         }
 
@@ -401,7 +438,7 @@ internal sealed class Context : IDisposable
                     // 'add' is the only action; it must follow directly
                     if (index >= args.Length || args[index] != "add")
                     {
-                        throw new ArgumentException("user requires the add action", nameof(args));
+                        throw new ArgumentException("user requires the add action");
                     }
 
                     UserAdd = true;
@@ -411,7 +448,7 @@ internal sealed class Context : IDisposable
                     // 'verify' is the only action; it must follow directly
                     if (index >= args.Length || args[index] != "verify")
                     {
-                        throw new ArgumentException("audit requires the verify action", nameof(args));
+                        throw new ArgumentException("audit requires the verify action");
                     }
 
                     AuditVerify = true;
@@ -421,7 +458,7 @@ internal sealed class Context : IDisposable
                     // 'reprotect' is the only action; it must follow directly
                     if (index >= args.Length || args[index] != "reprotect")
                     {
-                        throw new ArgumentException("keys requires the reprotect action", nameof(args));
+                        throw new ArgumentException("keys requires the reprotect action");
                     }
 
                     KeysReprotect = true;
@@ -440,7 +477,8 @@ internal sealed class Context : IDisposable
                     return index;
 
                 default:
-                    throw new ArgumentException($"Unsupported argument '{arg}'", nameof(args));
+                    // No parameter name: Program prints the message, which must not end in "(Parameter 'args')"
+                    throw new ArgumentException($"Unsupported argument '{arg}'");
             }
         }
 
@@ -452,11 +490,15 @@ internal sealed class Context : IDisposable
         /// <param name="index">Current index</param>
         /// <param name="description">Description of what's required</param>
         /// <returns>Argument value</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the value is missing or is one of the tool's own option names.
+        /// </exception>
         private static string GetRequiredStringArgument(string arg, string[] args, int index, string description)
         {
-            if (index >= args.Length)
+            // A missing value, or another option of the tool in its place, is a missing value
+            if (index >= args.Length || KnownOptions.Contains(args[index]))
             {
-                throw new ArgumentException($"{arg} requires {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires {description}");
             }
 
             return args[index];
@@ -482,7 +524,7 @@ internal sealed class Context : IDisposable
             if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
                 (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
-                throw new ArgumentException($"{arg} requires an absolute http or https URL but was '{value}'", nameof(args));
+                throw new ArgumentException($"{arg} requires an absolute http or https URL but was '{value}'");
             }
 
             return value;
@@ -503,7 +545,7 @@ internal sealed class Context : IDisposable
             var value = GetRequiredStringArgument(arg, args, index, description);
             if (!int.TryParse(value, out var result) || result < min || result > max)
             {
-                throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}");
             }
 
             return result;
