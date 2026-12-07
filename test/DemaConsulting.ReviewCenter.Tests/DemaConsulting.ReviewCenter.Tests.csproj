@@ -39,8 +39,8 @@
     </PackageReference>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
-    <PackageReference Include="xunit.v3" Version="4.0.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -58,7 +58,7 @@
   <ItemGroup>
     <!-- OpenIddict runs the in-process fake OpenID Connect provider that the sign-in tests talk to; it is only
          referenced by the tests, so no provider code ships with the server. -->
-    <PackageReference Include="OpenIddict.AspNetCore" Version="7.10.0" />
+    <PackageReference Include="OpenIddict.AspNetCore" Version="7.10.1" />
     <!-- OpenIddict pulls in a Data Protection package version whose System.Security.Cryptography.Xml has known
          vulnerabilities; the patched version is pinned here until OpenIddict moves to it. -->
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
@@ -82,7 +82,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.37.0.15768">
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

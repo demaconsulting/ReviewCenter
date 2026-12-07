@@ -58,7 +58,7 @@
          attestation. It has no reference assembly in the shared framework, so the package is needed to compile. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
     <!-- YamlDotNet reads the review-sets of a repository's .reviewmark.yaml (the same library ReviewMark uses). -->
-    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
 
   <!-- Project References -->
@@ -84,7 +84,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.37.0.15768">
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
