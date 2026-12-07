@@ -33,7 +33,7 @@ environment variable, a secret store, or a file (`ClientSecretFile`), not in a f
 prints nothing. The settings are:
 
 | Setting | Type | Default | Rule when enabled |
-| --- | --- | --- | --- |
+| ----------------------- | ------- | ----------------------- | ------------------------------------------------------ |
 | `Enabled` | bool | false | Everything below is read only when true |
 | `Authority` | string | empty | Required, at most 512 characters, https |
 | `ClientId` | string | empty | Required, at most 256 characters, no spaces |

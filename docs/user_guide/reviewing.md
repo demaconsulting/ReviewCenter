@@ -230,7 +230,7 @@ A review appears in the inbox only when you are named in it: as the primary or a
 author of the review. Someone who only wrote a comment in another person's review is not shown it.
 
 | Group | What it lists | Chip |
-| --- | --- | --- |
+| ----- | ------------- | ---- |
 | To answer | Ballot not handed in; or someone asked you a question | "Not started", "Draft", "Question for you" |
 | Disputed | You handed in your ballot, and the ballots differ on some checks or sections | "N disputed" |
 | Ready to sign | You handed in and a slot of yours needs signing | "Not signed", "The review changed, sign again" |
@@ -436,7 +436,7 @@ index, changes the address without adding entries to the browser history, so the
 page you came from. Copy the address and send it to a colleague.
 
 | Link | What it opens |
-| --- | --- |
+| ---- | ------------- |
 | `/projects/{id}/reviews/{reviewId}` | The review (no file selected) |
 | `/projects/{id}/reviews/{reviewId}/files/{path}` | That file, as a diff when it can be compared |
 | `/projects/{id}/reviews/{reviewId}/files/{path}?line=12` | The same, scrolled to and highlighting head line 12 |

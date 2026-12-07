@@ -8,7 +8,7 @@ mode, logging, and error handling, followed by a note on the Puppet development 
 The following command-line options are supported:
 
 | Option | Description |
-| --- | --- |
+| ------------------------------------- | ------------------------------------------------------------ |
 | `serve` | Run the ReviewCenter web server until stopped |
 | `--urls <url>` | Listen URL for `serve` (default: `http://localhost:5000`) |
 | `user add` | Create a user; password from environment, stdin, or prompt |
@@ -322,7 +322,7 @@ rejected) review, of the ballots of the reviewers, and of the independent review
 Administration explain how they work.
 
 | Audit action | Detail |
-| --- | --- |
+| --------------------------------------- | ------------------------------------------------------------------------- |
 | `review.reopened` | `previous digest <digest>; reason: <reason>` |
 | `checklist.answered` | `item <id>: <outcome>`, with a hash of the justification |
 | `checklist.applicability-changed` | `section <id>: applicable` or `not applicable`, with a hash of the reason |
@@ -392,7 +392,7 @@ states, and the threads.
 This section lists the rules of the inbox (see Your Inbox in the Reviewing chapter) in one place.
 
 | Group | A review is listed when | Needs action |
-| --- | --- | --- |
+| ----- | ----------------------- | ------------ |
 | To answer | You hold a slot, have not handed in your ballot, and the review is not concluded (see below) | Yes |
 | Disputed | You handed in (or are the author with no slot), may see the ballots, and checks are disputed | Yes |
 | Ready to sign | You handed in, nothing blocks signing, and a slot of yours needs signing | Yes |

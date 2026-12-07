@@ -49,7 +49,7 @@ Answers are JSON (the attestation is a PDF). Errors are problem documents (`appl
 status, and for a request that is not valid a list of the fields at fault.
 
 | Method | Address | Purpose |
-| --- | --- | --- |
+| ------ | ----------------------------------------------- | ------------------------------------------------ |
 | GET | `/api/projects` | List your projects (all for a system admin) |
 | GET | `/api/projects/{p}/reviews` | List the reviews of project `{p}` |
 | GET | `/api/projects/{p}/reviews/{r}` | One review: slots, approval, progress, next step |
