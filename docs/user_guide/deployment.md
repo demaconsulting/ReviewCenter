@@ -207,7 +207,7 @@ By default the server listens on `http://localhost:5000`, which only the same ma
 with the option `--urls`, which takes an absolute `http` or `https` URL:
 
 | Goal | Option |
-| --- | --- |
+| --------------------------------------------------- | ------------------------------- |
 | Only this machine (behind a reverse proxy) | `--urls http://127.0.0.1:5000` |
 | Another port, only this machine | `--urls http://localhost:8080` |
 | Every network interface of the machine (all IPv4) | `--urls http://0.0.0.0:8080` |
@@ -627,7 +627,7 @@ key, which an administrator chooses in the `Attestation` section of `appsettings
 and the settings marked "File" to `File` only.
 
 | Setting | Meaning |
-| --- | --- |
+| ------------------------------------- | -------------------------------------------------------------------- |
 | `Attestation:Provider` | Key source; default `SelfSigned` |
 | `Attestation:RequireTrustedKey` | Refuse unsuitable keys; default false |
 | `Attestation:ExpiryWarningDays` | Warn this many days before the end; default 30, 0 for no warning |

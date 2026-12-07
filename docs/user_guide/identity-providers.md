@@ -43,7 +43,7 @@ A provider works with ReviewCenter when it gives the first four items below; the
 ## Providers at a Glance
 
 | Provider | `auth_time` default | What to set | `max_age=0` | `prompt=login` | Status |
-| --- | --- | --- | --- | --- | --- |
+| ------------- | ------------------- | --------------------------- | -------------- | -------------- | ---------- |
 | Entra ID | No, optional claim | Optional claim `auth_time` | Not documented | Documented | Unverified |
 | AD FS (2019+) | Believed yes | Check the token, add a rule | Believed | Believed | Unverified |
 | Okta | Documented, ID open | Nothing expected | Documented | Supported | Unverified |

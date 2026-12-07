@@ -68,7 +68,7 @@ user takes effect the next time that user loads a page, and on a page that is al
 Session Ended on an Open Page).
 
 | Setting | Environment variable | Meaning |
-| --- | --- | --- |
+| -------------------------- | --------------------------- | --------------------------------------------- |
 | `Auth:SessionHours` | `Auth__SessionHours` | Hours of sign-in session (default 8; > 0) |
 | `Auth:RevalidationSeconds` | `Auth__RevalidationSeconds` | Seconds between open-page checks (default 30) |
 
@@ -268,7 +268,7 @@ changes every 30 seconds, and is accepted one step before and after the current 
 little off.
 
 | Setting | Environment variable | Meaning |
-| --- | --- | --- |
+| ----------------------- | ------------------------- | --------------------------------------------------------- |
 | `Identity:Totp:Enabled` | `Identity__Totp__Enabled` | `true` (default) offers the second factor; `false` is off |
 | `Identity:Totp:Issuer` | `Identity__Totp__Issuer` | Name shown in the app (default `ReviewCenter`; up to 64) |
 

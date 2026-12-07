@@ -77,7 +77,7 @@ roles and project membership in ReviewCenter like any other account (see Sign In
 the Users and Sign-in chapter).
 
 | Action | Member | Auditor | Project admin | System admin |
-| --- | --- | --- | --- | --- |
+| ---------------------------------------------------- | ------ | ------- | ------------- | ------------ |
 | See the project, its reviews, history, and evidence | yes | yes | yes | yes |
 | Create reviews, comment | yes | no | yes | yes |
 | Edit unsigned reviewer slots (not on a locked review) | yes | no | yes | yes |
@@ -291,7 +291,7 @@ Both switches are **off by default**, so by default everything needs a sign-in o
 independent of each other.
 
 | Switch | When on, anyone who can reach the server can... |
-| --- | --- |
+| ------------------------------ | --------------------------------------------------------------------- |
 | **Anonymous evidence index** | read `/api/projects/{id}/evidence/index.json` |
 | **Anonymous attestation PDFs** | download `/api/projects/{id}/reviews/{reviewId}/attestation.pdf` |
 
@@ -329,7 +329,7 @@ Five content switches apply to **every** attestation PDF of the project, for sig
 All are **on by default**, so a PDF is complete unless a project administrator reduces it.
 
 | Switch | When off, the PDF... |
-| --- | --- |
+| ----------------------------- | ------------------------------------------------------------------------- |
 | **Review discussion threads** | leaves out the findings and their comments |
 | **Reviewer names** | shows neutral labels (*Reviewer 1 (primary)*, *Participant 1*) for people |
 | **Checklist wording** | shows the checklist outcomes only, without questions and section titles |
@@ -535,7 +535,7 @@ with a message that names the setting and never shows a password. While `Notific
 the section is read or checked.
 
 | Setting | Default | Meaning |
-| --- | --- | --- |
+| ----------------------------------- | -------------- | -------------------------------------------------------- |
 | `Notifications:Enabled` | `false` | Switches e-mail notifications on |
 | `Notifications:Sender` | `None` | `None`, `Smtp`, or `File`; `Smtp` or `File` when on |
 | `Notifications:FromAddress` | (none) | The one address mails come from; required when on |
@@ -877,7 +877,7 @@ head hash is a manual step, and it is most useful after important events such as
 ### Recorded Actions
 
 | Group | Action codes |
-| --- | --- |
+| --------- | ------------------------------------------------------------------------------------ |
 | Projects | `project.created`, `review.created` |
 | Members | `project.member-added`, `project.member-role-changed`, `project.member-removed` |
 | Members | `project.account-created`, `project.member-add-failed` |
@@ -955,7 +955,7 @@ Configure the database in the `Database` section of the `appsettings.json` file 
 with environment variables (which take precedence):
 
 | Setting | Environment variable | Meaning |
-| --- | --- | --- |
+| --------------------------- | ---------------------------- | ------------------------------------------------------- |
 | `Database:Provider` | `Database__Provider` | Database provider; only `Sqlite` is supported |
 | `Database:ConnectionString` | `Database__ConnectionString` | Database file path or SQLite connection string |
 
@@ -1040,7 +1040,7 @@ encoded forms are removed from every error message and log line. Git never asks 
   folder.
 
 | Setting | Environment variable | Meaning |
-| --- | --- | --- |
+| ------------------------- | -------------------------- | ------------------------------------------------------- |
 | `DataProtection:KeysPath` | `DataProtection__KeysPath` | Key ring folder (default `keys` beside the database) |
 | `Git:CachePath` | `Git__CachePath` | Mirror folder (default `git-cache` beside the database) |
 | `Git:TimeoutSeconds` | `Git__TimeoutSeconds` | Git call time limit in seconds (default 120; 1 to 3600) |
@@ -1051,14 +1051,14 @@ The key ring decrypts every stored token, so the server protects its key files a
 chooses how (the names are not case sensitive):
 
 | Value | Meaning |
-| --- | --- |
+| ----------------- | ------------------------------------------------------------------------------------------- |
 | `Auto` (default) | The certificate if `CertificatePath` is set; else DPAPI on Windows, permissions elsewhere |
 | `Dpapi` | Windows DPAPI for the account (`CurrentUser`) or the machine (`LocalMachine`); Windows only |
 | `Certificate` | The key files are encrypted with the public key of an RSA certificate that you supply |
 | `PermissionsOnly` | No encryption: owner-only permissions on the folder and the key files (see below) |
 
 | Setting | Meaning |
-| --- | --- |
+| ----------------------------------------- | ------------------------------------------------------------------ |
 | `DataProtection:Protection` | `Auto`, `Dpapi`, `Certificate`, or `PermissionsOnly` |
 | `DataProtection:DpapiScope` | `CurrentUser` (default) or `LocalMachine`; DPAPI on Windows only |
 | `DataProtection:CertificatePath` | A PFX, PKCS#12, or PEM file with the certificate and an RSA key |

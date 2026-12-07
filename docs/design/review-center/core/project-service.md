@@ -199,7 +199,7 @@ then simply cannot sign it (`SigningService` refuses), so the review shows that 
   above and nothing is stored.
 
 | Rule | Audit action | Property named in the detail |
-| --- | --- | --- |
+| ------ | -------------- | -------------- |
 | `IndependentReviewers` | `project.independent-reviewers-changed` | `RequireIndependentReviewers` |
 | `NonAuthorChecklistAnswers` | `project.review-rule-changed` | `RequireNonAuthorChecklistAnswers` |
 | `NonReopenerSigning` | `project.review-rule-changed` | `RequireNonReopenerSigning` |
