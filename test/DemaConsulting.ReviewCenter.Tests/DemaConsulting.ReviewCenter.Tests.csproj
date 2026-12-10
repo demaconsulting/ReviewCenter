@@ -50,6 +50,9 @@
   <ItemGroup>
     <!-- bUnit renders Razor components in memory so component behavior can be unit tested without a browser -->
     <PackageReference Include="bunit" Version="2.15.2" />
+    <!-- Pinned for CVE-2026-136568 (GHSA-rqwp-67g9-2w53): bunit brings in a vulnerable Microsoft.Extensions.Validation
+         10.0.13. Remove once it depends on a patched version. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <!-- TestHost provides the in-memory web server used to exercise the HTTP pipeline without a network port -->
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.15" />
   </ItemGroup>
@@ -59,6 +62,9 @@
     <!-- OpenIddict runs the in-process fake OpenID Connect provider that the sign-in tests talk to; it is only
          referenced by the tests, so no provider code ships with the server. -->
     <PackageReference Include="OpenIddict.AspNetCore" Version="7.10.1" />
+    <!-- Pinned for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): OpenIddict.AspNetCore brings in a vulnerable
+         Microsoft.Bcl.Cryptography 10.0.2. Remove once it depends on a patched version. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <!-- OpenIddict pulls in a Data Protection package version whose System.Security.Cryptography.Xml has known
          vulnerabilities; the patched version is pinned here until OpenIddict moves to it. -->
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
