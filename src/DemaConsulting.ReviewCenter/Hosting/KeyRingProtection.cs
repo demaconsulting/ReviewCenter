@@ -1037,10 +1037,9 @@ internal static class KeyRingProtection
                 Failure(setting, path, "wrong password or not a certificate with a private key."));
         }
 
-        RSA? key = null;
         try
         {
-            key = certificate.GetRSAPrivateKey();
+            using var key = certificate.GetRSAPrivateKey();
             if (key is null)
             {
                 throw new InvalidOperationException(Failure(setting, path, "it is not a certificate with an RSA private key."));
@@ -1053,10 +1052,6 @@ internal static class KeyRingProtection
             // The caller only takes ownership of the certificate when it is returned
             certificate.Dispose();
             throw;
-        }
-        finally
-        {
-            key?.Dispose();
         }
     }
 
