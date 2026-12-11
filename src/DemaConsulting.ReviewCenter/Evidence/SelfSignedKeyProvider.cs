@@ -154,10 +154,8 @@ internal sealed class SelfSignedKeyProvider(
                 Generate(folder, path);
             }
 
-            // Read the clock before the key is loaded, so nothing between loading and returning can fail and leak it
-            var now = Time.GetUtcNow();
             var key = LoadFile(path);
-            if (allowCreate && now > key.Info.NotAfter)
+            if (allowCreate && Time.GetUtcNow() > key.Info.NotAfter)
             {
                 // An expired self-signed key is replaced; the old one is kept beside the file
                 var expired = key.Info;
