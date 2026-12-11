@@ -657,11 +657,11 @@ public sealed class NotificationDispatcher
         foreach (var candidate in candidates)
         {
             var item = items.GetValueOrDefault(candidate.Key);
-            if (NotificationComposer.IsNew(item?.State, candidate.State))
+            if (item is null || NotificationComposer.IsNew(item.State, candidate.State))
             {
                 fresh.Add(candidate);
             }
-            else if (item is not null && NotificationComposer.IsLowered(item.State, candidate.State))
+            else if (NotificationComposer.IsLowered(item.State, candidate.State))
             {
                 // Not new, but the count fell: remember the lower count (as stored otherwise) without a mail
                 lowered.Add(new NotifiedEntry(candidate.Key, candidate.State, item.GaveUp));

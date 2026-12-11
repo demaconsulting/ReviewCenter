@@ -217,7 +217,7 @@ public class NotificationDispatcherCapTests
             world.Store.AddLog(
                 world.IdOf(username),
                 NotificationDispatcherWorld.AddressOf(username),
-                now.AddHours(-2).AddMinutes(-i * 50),
+                now.AddHours(-2).AddMinutes(-i * 50.0),
                 NotificationSendLogEntry.KindUpdate);
         }
     }
