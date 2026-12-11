@@ -246,7 +246,7 @@ public class NotificationStoreTests
         var userId = await AddUserAsync(db);
         for (var index = 0; index < 3; index++)
         {
-            await ReserveAsync(db, userId, $"ann{index}@example.com", 'a', _now.AddMinutes(index * 2));
+            await ReserveAsync(db, userId, $"ann{index}@example.com", 'a', _now.AddMinutes(index * 2.0));
         }
 
         // Act: a fourth within the day, and one after the day

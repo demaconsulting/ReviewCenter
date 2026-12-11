@@ -329,7 +329,7 @@ public class NotificationDispatcherIdleTests
         var now = world.Clock.GetUtcNow();
         for (var i = 0; i < NotificationDispatcher.MaxMailsPerUserPerDay; i++)
         {
-            world.Store.AddLog(world.IdOf("cyd"), "cyd@example.com", now.AddHours(-2).AddMinutes(-i * 50), NotificationSendLogEntry.KindUpdate);
+            world.Store.AddLog(world.IdOf("cyd"), "cyd@example.com", now.AddHours(-2).AddMinutes(-i * 50.0), NotificationSendLogEntry.KindUpdate);
         }
 
         await world.PassAsync();
