@@ -26,7 +26,7 @@ namespace DemaConsulting.ReviewCenter.Tests.Core;
 /// <remarks>
 ///     The bytes are written out in source (never read from a text file) so that source control line-ending
 ///     conversion cannot change what is hashed. The expected hashes were verified against the ReviewMark
-///     1.4.0 implementation of the same algorithm.
+///     2.0.0 implementation of the same algorithm (<c>reviewmark --elaborate</c> prints the fingerprint).
 /// </remarks>
 internal static class TestContent
 {

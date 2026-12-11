@@ -38,15 +38,17 @@ namespace DemaConsulting.ReviewCenter.Tests.Evidence;
 ///     same files.
 /// </summary>
 /// <remarks>
-///     ReviewMark 1.4.0 reads <c>{"reviews":[{id, fingerprint, date, result, file}]}</c>, keeps one entry per
-///     (id, fingerprint), and classifies a review as current, failed, stale or missing; the readers in this class
-///     mirror that behavior. The fixture is the same for every test: a fixed clock, fixed ids and fixed files, so the
-///     golden file never varies.
+///     ReviewMark 2.0.0 (the version pinned in <c>.config/dotnet-tools.json</c>) reads
+///     <c>{"reviews":[{id, fingerprint, date, result, file}]}</c>, keeps one entry per (id, fingerprint), and
+///     classifies a review as current, failed, stale or missing; the readers in this class mirror that behavior
+///     (<c>ReviewIndex.LoadFromStream</c>, <c>ReviewMarkConfiguration.GetFingerprint</c> and the review report). Those
+///     rules are unchanged since ReviewMark 1.4.0. The fixture is the same for every test: a fixed clock, fixed ids
+///     and fixed files, so the golden file never varies.
 /// </remarks>
 public class ReviewMarkContractTests
 {
     /// <summary>
-    ///     The fingerprint ReviewMark 1.4.0 computes for the files <c>hello\n</c> and <c>world\n</c>.
+    ///     The fingerprint ReviewMark 2.0.0 computes for the files <c>hello\n</c> and <c>world\n</c>.
     /// </summary>
     private const string FingerprintAB = "9e7cc9e1540e8b9cc91eb6a7da9ec924144b2eaaae26097c6427dcf547711add";
 
@@ -147,7 +149,7 @@ public class ReviewMarkContractTests
                 $"The index has no entry of '{review.SetId}' with the ReviewMark fingerprint of the files of {review.Id}.");
         }
 
-        // Assert: the independent implementation reproduces the vectors verified against ReviewMark 1.4.0
+        // Assert: the independent implementation reproduces the vectors verified against ReviewMark 2.0.0
         Assert.Equal(TestContent.FingerprintA, ReviewMarkFingerprint([TestContent.A]));
         Assert.Equal(TestContent.FingerprintABC, ReviewMarkFingerprint([TestContent.A, TestContent.B, TestContent.C]));
         Assert.Equal(TestContent.FingerprintAA, ReviewMarkFingerprint([TestContent.A, TestContent.A]));

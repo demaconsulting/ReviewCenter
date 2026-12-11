@@ -447,7 +447,7 @@ from the target design, an implementation note says so:
    database at the same time; run a single instance (decision 20).
 3. 🟡 **MEDIUM** GitSource fidelity: verify early that the git CLI filter approach reproduces the CI checkout bytes,
    including LFS and binary files.
-4. ✅ **RESOLVED** ReviewMark `file` field: ReviewMark 1.4.0 only prints `file`, and the index points it at the PDF
-   attestation. The contract tests cover the schema and the matching rules.
+4. ✅ **RESOLVED** ReviewMark `file` field: ReviewMark (2.0.0, unchanged since 1.4.0) only prints `file`, and the index
+   points it at the PDF attestation. The contract tests cover the schema and the matching rules.
 5. 🟢 **LOW** Provider coverage: testing on SQLite only leaves PostgreSQL/SQL Server provider differences unverified.
 6. 🟢 **LOW** AI-assisted review: deferred, with identity and role details to be designed.
