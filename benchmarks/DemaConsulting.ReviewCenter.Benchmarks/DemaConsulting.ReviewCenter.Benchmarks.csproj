@@ -29,7 +29,7 @@
     <!-- Pinned for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): Microsoft.AspNetCore.Authentication.OpenIdConnect (via the
          ReviewCenter project reference) brings in a vulnerable Microsoft.Bcl.Cryptography 10.0.2. Remove once it
          depends on a patched version. -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <ProjectReference Include="..\..\src\DemaConsulting.ReviewCenter\DemaConsulting.ReviewCenter.csproj" />
   </ItemGroup>
 
@@ -37,7 +37,7 @@
   <ItemGroup>
     <!-- Child-element form configures both PrivateAssets and IncludeAssets so the analyzers are fully
          activated during the build without becoming transitive dependencies. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100">
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

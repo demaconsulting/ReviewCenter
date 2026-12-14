@@ -27,7 +27,7 @@
     <!-- Playwright drives headless Chromium. The browser binary is not part of the package; it is
          installed once with the playwright.ps1 script that the build copies to the output folder of
          every project that references this library. -->
-    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.66.0" />
   </ItemGroup>
 
   <!-- Build Tool Dependencies -->
@@ -39,7 +39,7 @@
   <ItemGroup>
     <!-- Child-element form configures both PrivateAssets and IncludeAssets so the analyzers are fully
          activated during the build without becoming transitive dependencies. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100">
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
