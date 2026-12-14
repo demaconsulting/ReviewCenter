@@ -39,27 +39,27 @@
     <PackageReference Include="DemaConsulting.TestResults" Version="1.11.0" />
     <!-- Entity Framework Core with the SQLite provider stores projects and reviews. The native SQLite library
          (e_sqlite3 / libe_sqlite3.so) is published as a side file next to the single-file executable. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <!-- MailKit (MIT; depends on MimeKit) is the SMTP client and the MIME message builder for the optional e-mail
          notifications; only the SmtpNotificationSender and FileNotificationSender units use it, and Core stays free
          of it. -->
-    <PackageReference Include="MailKit" Version="5.0.0" />
+    <PackageReference Include="MailKit" Version="5.1.0" />
     <!-- Microsoft.AspNetCore.OpenApi generates the OpenAPI document of the /api endpoints. It is not part of the
          ASP.NET Core shared framework, so the package is needed to compile and to run. -->
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <!-- Microsoft.AspNetCore.Authentication.OpenIdConnect is the handler for the optional sign-in with an external
          OpenID Connect provider (authorization code flow with PKCE). It is not part of the ASP.NET Core shared
          framework, so the package is needed to compile and to run. -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
     <!-- Pinned for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): Microsoft.AspNetCore.Authentication.OpenIdConnect brings in a
          vulnerable Microsoft.Bcl.Cryptography 10.0.2. Remove once it depends on a patched version. -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <!-- Otp.NET (MIT, no dependencies) implements the RFC 6238 time-based one-time password algorithm for the optional
          second factor of local accounts; only the TotpAlgorithm unit uses it, and Core stays free of it. -->
     <PackageReference Include="Otp.NET" Version="1.4.1" />
     <!-- System.Security.Cryptography.Pkcs builds the detached CMS signature (adbe.pkcs7.detached) of the PDF
          attestation. It has no reference assembly in the shared framework, so the package is needed to compile. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <!-- YamlDotNet reads the review-sets of a repository's .reviewmark.yaml (the same library ReviewMark uses). -->
     <PackageReference Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
@@ -72,7 +72,7 @@
 
   <!-- Build Tool Dependencies -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
     <PackageReference Include="Polyfill" Version="12.0.0" PrivateAssets="All" />
   </ItemGroup>
 
@@ -83,7 +83,7 @@
            in projects that consume this one.
          - IncludeAssets lists all asset types (including 'analyzers' and 'buildtransitive') to ensure
            Roslyn analyzers and MSBuild targets are fully activated during the build. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100">
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
