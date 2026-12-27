@@ -188,11 +188,11 @@ internal static class AuditExportEndpoints
         string? format,
         Actor user)
     {
-        var parsed = (format?.Trim().ToLowerInvariant()) switch
+        AuditExportFormat? parsed = (format?.Trim().ToLowerInvariant()) switch
         {
             null or "" or "csv" => AuditExportFormat.Csv,
             "json" => AuditExportFormat.Json,
-            _ => (AuditExportFormat?)null
+            _ => null
         };
         if (parsed is not { } exportFormat)
         {
