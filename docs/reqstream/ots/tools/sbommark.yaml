@@ -1,0 +1,55 @@
+---
+# SbomMark OTS Software Requirements
+#
+# Requirements for the SbomMark tool that describes the self-contained executable of every ReviewCenter release with
+# a software bill of materials (SBOM).
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SbomMark Requirements
+        requirements:
+          - id: ReviewCenter-OTS-SbomMark-Generate
+            title: SbomMark shall generate both a CycloneDX and an SPDX SBOM for a published folder.
+            justification: |
+              ReviewCenter ships as a self-contained executable, not as a NuGet package, so CI runs
+              'sbommark generate --folder' on the published folder. The command hashes every shipped file and writes a
+              CycloneDX 1.6 and an SPDX 2.3 SBOM that name the components the executable ships, taken from the restore
+              graph of the project. Consumers use either format to inventory the components of a release and to match
+              them against vulnerability and license data.
+            tags: [ots]
+            tests:
+              - SbomMarkTool_GenerateBothFormats
+
+          - id: ReviewCenter-OTS-SbomMark-Release
+            title: Every release archive built by CI shall be accompanied by both SBOMs of its executable.
+            justification: |
+              The SBOMs are useful to consumers only if they are published with the release. FileAssert checks in the
+              build job, after the SBOMs are generated, that exactly one CycloneDX and one SPDX SBOM exist next to the
+              release archive of each platform and that they name the components that the executable ships. The
+              release workflow attaches them to the GitHub release.
+            tags: [ots]
+            tests:
+              - SbomMark_ReleaseSboms
+
+          - id: ReviewCenter-OTS-SbomMark-Check
+            title: SbomMark shall fail the conformance check of an SBOM that has a finding.
+            justification: |
+              The CI build job runs 'sbommark check --profile ntia-2021' on both the CycloneDX and the SPDX SBOM of
+              every release executable. The command exits non-zero on any finding, so an SBOM that lacks an NTIA 2021
+              minimum element fails the build, while a conforming SBOM passes.
+            tags: [ots]
+            tests:
+              - SbomMarkTool_CheckFailsOnFinding
+              - SbomMarkTool_CheckPassesCleanDocument
+              - SbomMarkTool_CheckAndReportBothFormats
+
+          - id: ReviewCenter-OTS-SbomMark-Report
+            title: SbomMark shall report the dependencies that a release executable ships.
+            justification: |
+              The build-docs job runs 'sbommark report' on the SBOM of the Windows executable to list the shipped and
+              the build-time components, grouped by license, in the build notes.
+            tags: [ots]
+            tests:
+              - SbomMarkTool_ReportDependencies
+              - SbomMark_ReportBuildDependencies

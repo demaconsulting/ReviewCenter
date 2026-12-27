@@ -57,7 +57,7 @@ Expected scale is small: under 50 users and tens of concurrent reviews per insta
   no NuGet dotnet-tool package any more.
 - **Hosting**: single instance behind a reverse proxy (nginx/IIS/Traefik) that terminates TLS, using ASP.NET
   forwarded-headers middleware.
-- **Compliance tooling**: ReqStream, ReviewMark, SysML2Tools, Pandoc.
+- **Compliance tooling**: ReqStream, ReviewMark, SysML2Tools, PrintMark, SbomMark.
 
 ## Software Structure
 
