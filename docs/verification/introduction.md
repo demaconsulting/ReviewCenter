@@ -127,16 +127,16 @@ This document covers the verification design for the following software items:
 - **Microsoft.AspNetCore.OpenApi** — OpenAPI document generation for the API
 - **OpenIddict** — OpenID Connect server library used by the tests as a fake identity provider
 - **Otp.NET** — one-time password library used for the optional second factor of local accounts
-- **Pandoc** — Markdown-to-HTML conversion tool
 - **Playwright** — browser automation library used by the system tests
+- **PrintMark** — Markdown-to-PDF document compiler
 - **ReqStream** — requirements traceability tool
 - **ReviewMark** — file review enforcement tool
 - **SarifMark** — SARIF report conversion tool
+- **SbomMark** — SBOM generation, checking, and reporting tool
 - **SonarMark** — SonarCloud quality report tool
 - **SysML2Tools** — architecture model validation and diagram rendering tool
 - **System.Security.Cryptography.Pkcs** — CMS signing library used to sign the PDF attestations
 - **VersionMark** — tool-version documentation tool
-- **WeasyPrint** — HTML-to-PDF conversion tool
 - **xUnit** — unit-testing framework
 - **YamlDotNet** — YAML reading library used for the review-set configuration file
 

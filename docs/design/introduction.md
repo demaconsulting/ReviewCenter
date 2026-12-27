@@ -38,8 +38,8 @@ Runtime OTS items (shipped with the product, or run by it):
 
 OTS tools (build, test, documentation, and compliance tooling that never ships): BuildMark, bUnit, CanvasNet,
 FileAssert, FileSystemGlobbing (a test reference), LintMark, OpenIddict (a fake identity provider of the tests),
-Pandoc, Playwright, ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, SysML2Tools, TextLint, VersionMark,
-WeasyPrint, xUnit, and YamlLint, each with its integration and usage design.
+Playwright, PrintMark, ReqStream, ReviewMark, SarifMark, SbomMark, SonarMark, SonarScanner, SysML2Tools, TextLint,
+VersionMark, xUnit, and YamlLint, each with its integration and usage design.
 The following topics are out of scope:
 
 - Design documents are not produced for the test projects, the test-support Puppeting library, or build pipeline CI
@@ -152,7 +152,7 @@ implemented.
 - **docs/api/** - the committed snapshot of the OpenAPI document of the API (`openapi.json`), compared by a test
 - **docs/user_guide/** - the user guide, one Markdown file for each chapter (introduction, installation, first review,
   deployment, sign-in, identity providers, administration, reviewing, review practices, automation, reference),
-  assembled in the order that `definition.yaml` lists
+  assembled in the order that `printmark.yaml` lists
 - **test/** - test projects
   - **DemaConsulting.ReviewCenter.Tests/** - tests of the ReviewCenter system, including the Core subsystem
     (`Core/` folder) and the Storage subsystem (`Storage/` folder)

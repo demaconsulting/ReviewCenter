@@ -40,22 +40,22 @@ The following OTS tools have verification evidence in this section:
 
 - BuildMark (*tools/buildmark.md*) — build-notes documentation tool
 - bUnit (*tools/bunit.md*) — Blazor component testing library and in-memory test host
-- CanvasNet (*tools/canvasnet.md*) — diagram and image rendering tool
+- CanvasNet (*tools/canvasnet.md*) — hero image rendering and comparison tool
 - FileAssert (*tools/fileassert.md*) — document assertion tool
 - FileSystemGlobbing (*tools/filesystemglobbing.md*) — glob pattern library used by the tests as a reference for the
   selection matcher
 - LintMark (*tools/lintmark.md*) — Markdown lint and auto-fix tool
 - OpenIddict (*tools/openiddict.md*) — OpenID Connect server library used by the tests as a fake identity provider
-- Pandoc (*tools/pandoc.md*) — Markdown-to-HTML conversion tool
 - Playwright (*tools/playwright.md*) — browser automation library used by the system tests
+- PrintMark (*tools/printmark.md*) — Markdown-to-PDF document compiler
 - ReqStream (*tools/reqstream.md*) — requirements traceability tool
 - ReviewMark (*tools/reviewmark.md*) — file review enforcement tool
 - SarifMark (*tools/sarifmark.md*) — SARIF report conversion tool
+- SbomMark (*tools/sbommark.md*) — SBOM generation, checking, and reporting tool
 - SonarMark (*tools/sonarmark.md*) — SonarCloud quality report tool
 - SonarScanner (*tools/sonarscanner.md*) — SonarCloud static analysis scanner
 - SysML2Tools (*tools/sysml2tools.md*) — architecture model validation and diagram rendering tool
 - TextLint (*tools/textlint.md*) — spell-checking tool
 - VersionMark (*tools/versionmark.md*) — tool-version documentation tool
-- WeasyPrint (*tools/weasyprint.md*) — HTML-to-PDF conversion tool
 - xUnit (*tools/xunit.md*) — unit-testing framework
 - YamlLint (*tools/yamllint.md*) — YAML lint and auto-fix tool
