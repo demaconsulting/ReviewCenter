@@ -1,0 +1,15 @@
+---
+schema: sbommark-decoration/1
+# The decoration of the self-contained executable that CI describes with 'sbommark generate --folder'. A published
+# folder has no nuspec, so the license of ReviewCenter itself is stated here, and the override of Polyfill credits the
+# author of the source-only package that is compiled into the assembly (its nuspec names only the package).
+overrides:
+  - match: {name: "reviewcenter-*"}
+    license: MIT
+    concluded-license: MIT
+  - match: {name: Polyfill}
+    supplier: {person: Simon Cropp, url: "https://github.com/SimonCropp/Polyfill"}
+    manufacturer: {person: Simon Cropp, url: "https://github.com/SimonCropp/Polyfill"}
+    source: "https://github.com/SimonCropp/Polyfill"
+    description: >-
+      Source-only package compiled into this assembly; it supplies newer .NET APIs on older target frameworks.

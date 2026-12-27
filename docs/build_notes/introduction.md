@@ -16,6 +16,9 @@ This build notes report covers:
 - Version information and commit details
 - Changes and new features implemented
 - Bugs fixed in this release
+- The software bill of materials (SBOM) of the self-contained executable: the components it ships and the build-time
+  components it was made with, grouped by license. Every release carries a CycloneDX and an SPDX SBOM that conform
+  to the NTIA 2021 minimum elements
 
 ## Generation Source
 

@@ -155,26 +155,15 @@ sections:
           - ReviewCenter-OTS-ReviewMark-Lint
 
       - id: Quality-DocumentationGeneration
-        title: The repository shall rely on Pandoc to generate HTML documentation.
+        title: The repository shall rely on PrintMark to generate its documentation as PDF documents.
         tags: [quality]
         justification: |
-          Documentation generation depends on Pandoc's format conversion. This
-          grouping requirement links that OTS requirement to the quality root so it
-          participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
+          The PDF documents of the release depend on PrintMark's compilation of the
+          Markdown collections. This grouping requirement links that OTS requirement
+          to the quality root so it participates in orphan detection without being
+          falsely reported as disconnected from tool functionality.
         children:
-          - ReviewCenter-OTS-Pandoc
-
-      - id: Quality-DocumentationGeneration-Pdf
-        title: The repository shall rely on WeasyPrint to generate PDF documentation.
-        tags: [quality]
-        justification: |
-          The PDF documents of the release depend on WeasyPrint's PDF rendering.
-          This grouping requirement links that OTS requirement to the quality root
-          so it participates in orphan detection without being falsely reported as
-          disconnected from tool functionality.
-        children:
-          - ReviewCenter-OTS-WeasyPrint
+          - ReviewCenter-OTS-PrintMark
 
       - id: Quality-RequirementsTraceability
         title: The repository shall rely on ReqStream to validate requirements traceability.
@@ -412,15 +401,31 @@ sections:
           - ReviewCenter-OTS-SonarScanner-Analysis
 
       - id: Quality-DocumentationGeneration-Diagrams
-        title: The repository shall rely on CanvasNet to render the diagrams and images of its documentation.
+        title: The repository shall rely on CanvasNet to render and check the README hero image.
         tags: [quality]
         justification: |
-          Every document definition runs the CanvasNet Pandoc filter, and the README hero image is drawn and checked
-          with CanvasNet. This grouping requirement links those OTS requirements to the quality root so they
-          participate in orphan detection without being falsely reported as disconnected from tool functionality.
+          The README hero image is drawn and checked with CanvasNet, while PrintMark draws the diagrams of the documents
+          itself. This grouping requirement links the CanvasNet OTS requirement to the quality root so it participates
+          in orphan detection without being falsely reported as disconnected from tool functionality.
         children:
-          - ReviewCenter-OTS-CanvasNet-PandocFilter
           - ReviewCenter-OTS-CanvasNet-Render
+
+      - id: Quality-PackageSbom
+        title: >-
+          The released executables shall ship with accurate CycloneDX and SPDX SBOMs that meet the NTIA minimum elements.
+        tags: [quality]
+        justification: |
+          Consumers inventory the components of a release from its SBOM, so the SBOM must describe every component that
+          the executable ships. SbomMark generates the SBOMs from the published folder in CI, checks them against the
+          NTIA 2021 profile, and reports the shipped components in the build notes. The SBOMs are consumed by users and
+          release reviewers, not by callers of the tool. This grouping requirement links the SbomMark OTS requirements
+          to the quality root so they participate in orphan detection without being falsely reported as disconnected
+          from tool functionality.
+        children:
+          - ReviewCenter-OTS-SbomMark-Generate
+          - ReviewCenter-OTS-SbomMark-Release
+          - ReviewCenter-OTS-SbomMark-Check
+          - ReviewCenter-OTS-SbomMark-Report
 
       - id: Quality-Linting
         title: The repository shall lint its YAML, Markdown, and spelling on every CI run.
