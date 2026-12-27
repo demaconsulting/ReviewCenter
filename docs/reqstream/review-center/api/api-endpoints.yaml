@@ -924,8 +924,9 @@ sections:
 
       - id: ReviewCenter-ApiEndpoints-AuditExport-FileName
         title: >-
-          The ApiEndpoints unit shall send an audit export as an attachment with the file name
-          audit-<project-N|all>-<yyyyMMddTHHmmssZ>-chain-<status>.<ext>, and the content type of the format.
+          The ApiEndpoints unit shall send an audit export as an attachment with a file name made of the scope, the
+          time stamp in UTC, the status of the chain, and the extension of the format
+          (`audit-<scope>-<yyyyMMddTHHmmssZ>-chain-<status>.<ext>`), and the content type of the format.
         justification: |
           The name tells the person who keeps the file which trail it holds, when it was taken, and whether the chain
           was intact.

@@ -1,0 +1,28 @@
+---
+# ReviewCenter User Guide, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [../images]
+# The sample checklist (samples/iec62304-checklist.json) is not part of the PDF: link to it in the repository
+link-base-url: https://github.com/demaconsulting/ReviewCenter/blob/main/docs/user_guide/
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: guide
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - installation.md
+      - first-review.md
+      - deployment.md
+      - sign-in.md
+      - identity-providers.md
+      - administration.md
+      - reviewing.md
+      - review-practices.md
+      - automation.md
+      - reference.md

@@ -31,7 +31,7 @@ the server.
 - *Postconditions*: A pass that sent or failed at least one mail is logged as one line with the numbers of mails sent,
   failed, and deferred. A pass that sent and failed nothing is not logged, so an idle server leaves the log quiet. A
   cancellation that comes from the stop of the host is silent: the pass is canceled and nothing is logged. Any other
-  exception is logged by the name of its type only, as "A notification pass failed (<type>); the next pass will try
+  exception is logged by the name of its type only, as "A notification pass failed (`<type>`); the next pass will try
   again.", and the loop runs the next pass after the interval. The task of the service never faults because of a pass.
 
 The constructor refuses a missing delegate, clock, or logger with an `ArgumentNullException`, and a polling interval
