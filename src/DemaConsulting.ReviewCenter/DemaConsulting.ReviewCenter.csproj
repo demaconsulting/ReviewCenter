@@ -43,7 +43,7 @@
     <!-- MailKit (MIT; depends on MimeKit) is the SMTP client and the MIME message builder for the optional e-mail
          notifications; only the SmtpNotificationSender and FileNotificationSender units use it, and Core stays free
          of it. -->
-    <PackageReference Include="MailKit" Version="5.1.1" />
+    <PackageReference Include="MailKit" Version="5.2.0" />
     <!-- Microsoft.AspNetCore.OpenApi generates the OpenAPI document of the /api endpoints. It is not part of the
          ASP.NET Core shared framework, so the package is needed to compile and to run. -->
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
@@ -73,7 +73,7 @@
   <!-- Build Tool Dependencies -->
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
-    <PackageReference Include="Polyfill" Version="12.0.0" PrivateAssets="All" />
+    <PackageReference Include="Polyfill" Version="12.2.0" PrivateAssets="All" />
   </ItemGroup>
 
   <!-- Code Analysis Dependencies -->

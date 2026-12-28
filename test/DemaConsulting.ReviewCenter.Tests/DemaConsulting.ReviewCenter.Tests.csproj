@@ -49,7 +49,7 @@
   <!-- Web Component Test Dependencies -->
   <ItemGroup>
     <!-- bUnit renders Razor components in memory so component behavior can be unit tested without a browser -->
-    <PackageReference Include="bunit" Version="2.15.2" />
+    <PackageReference Include="bunit" Version="2.16.3" />
     <!-- Pinned for CVE-2026-136568 (GHSA-rqwp-67g9-2w53): bunit brings in a vulnerable Microsoft.Extensions.Validation
          10.0.13. Remove once it depends on a patched version. -->
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
